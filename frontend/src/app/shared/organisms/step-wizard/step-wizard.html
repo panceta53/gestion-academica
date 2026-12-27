@@ -1,0 +1,52 @@
+<p-stepper [value]="active() + 1" [linear]="true">
+  <p-step-list>
+    @for (step of steps(); track step.label; let index = $index) {
+      <p-step [value]="index + 1">{{ step.label }}</p-step>
+    }
+    <p-step [value]="steps().length + 1">{{ texts.form.review }}</p-step>
+  </p-step-list>
+</p-stepper>
+
+@for (step of steps(); track step.label; let index = $index) {
+  <div class="step" [hidden]="active() !== index">
+    <app-dynamic-form
+      [config]="step.form"
+      [serverErrors]="serverErrors()"
+      (submitted)="completed($event)"
+    />
+  </div>
+}
+
+@if (reviewing()) {
+  <div class="review" role="group" tabindex="-1" [attr.aria-label]="texts.form.review">
+    <dl>
+      @for (entry of summary(); track entry.label) {
+        <dt>{{ entry.label }}</dt>
+        <dd>{{ entry.value }}</dd>
+      }
+    </dl>
+  </div>
+}
+
+<div class="actions">
+  <p-button
+    severity="secondary"
+    [outlined]="true"
+    [label]="texts.form.cancel"
+    [disabled]="saving()"
+    (onClick)="cancel.emit()"
+  />
+  @if (active() > 0) {
+    <p-button
+      severity="secondary"
+      [label]="texts.form.back"
+      [disabled]="saving()"
+      (onClick)="back()"
+    />
+  }
+  @if (reviewing()) {
+    <app-loading-button [label]="texts.form.save" [loading]="saving()" (pressed)="save()" />
+  } @else {
+    <p-button [label]="texts.form.next" (onClick)="next()" />
+  }
+</div>

@@ -1,0 +1,43 @@
+<p-dialog
+  #dialog
+  styleClass="form-dialog"
+  [visible]="visible()"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [focusOnShow]="false"
+  (onShow)="focusFirstField()"
+>
+  <ng-template #header>
+    <!-- A custom header replaces the element that PrimeNG names the dialog with. -->
+    <h2 [id]="dialog.ariaLabelledBy">{{ title() }}</h2>
+    <p-button
+      icon="pi pi-times"
+      severity="secondary"
+      [text]="true"
+      [ariaLabel]="texts.form.close"
+      [disabled]="saving()"
+      (onClick)="requestClose()"
+    />
+  </ng-template>
+
+  <ng-content />
+
+  <ng-template #footer>
+    @if (showFooter()) {
+      <p-button
+        severity="secondary"
+        [outlined]="true"
+        [label]="texts.form.cancel"
+        [disabled]="saving()"
+        (onClick)="requestClose()"
+      />
+      <app-loading-button
+        [label]="texts.form.save"
+        [loading]="saving()"
+        (pressed)="confirm.emit()"
+      />
+    }
+  </ng-template>
+</p-dialog>

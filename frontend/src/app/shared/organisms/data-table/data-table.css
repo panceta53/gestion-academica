@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+app-search-input {
+  flex: 1 1 14rem;
+}
+
+.state {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.value,
+dd {
+  overflow-wrap: anywhere;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 0.5rem;
+}
+
+::ng-deep .card-action {
+  margin-top: 0.5rem;
+}

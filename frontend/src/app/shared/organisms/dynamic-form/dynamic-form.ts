@@ -1,0 +1,163 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
+import { InputNumber } from 'primeng/inputnumber';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+
+import { TEXTS } from '../../../core/constants/texts';
+import { FormField } from '../../molecules/form-field/form-field';
+import { FieldConfig, FieldValue, FormConfig, FormValue } from './form-config';
+import { FormContext } from './form-context';
+
+let instances = 0;
+
+const emptyValue = (field: FieldConfig): FieldValue => (field.type === 'select' ? null : '');
+
+const normalize = (field: FieldConfig, value: FieldValue): FieldValue =>
+  typeof value === 'string' && field.type !== 'password' ? value.trim() : value;
+
+/** Validators see the value as it will be sent. */
+function validatorFor(field: FieldConfig): ValidatorFn {
+  const rules = Validators.compose([
+    ...(field.required ? [Validators.required] : []),
+    ...(field.validators ?? []),
+  ]);
+  return (control: AbstractControl<FieldValue>) =>
+    rules?.(new FormControl(normalize(field, control.value))) ?? null;
+}
+
+@Component({
+  selector: 'app-dynamic-form',
+  imports: [ReactiveFormsModule, FormField, InputNumber, InputText, Select],
+  templateUrl: './dynamic-form.html',
+  styleUrl: './dynamic-form.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DynamicForm {
+  readonly config = input.required<FormConfig>();
+  readonly value = input<FormValue>();
+  /** `errors` of a 400 response, by field. */
+  readonly serverErrors = input<Record<string, string[]>>({});
+  readonly submitted = output<FormValue>();
+
+  protected readonly texts = TEXTS;
+  protected readonly idPrefix = `form-${++instances}`;
+  protected readonly revealed = signal<Record<string, boolean>>({});
+
+  protected readonly form = computed(
+    () =>
+      new FormGroup<Record<string, FormControl<FieldValue>>>(
+        Object.fromEntries(
+          this.config().fields.map((field) => [
+            field.key,
+            new FormControl<FieldValue>(emptyValue(field), validatorFor(field)),
+          ]),
+        ),
+      ),
+  );
+
+  private readonly context = inject(FormContext, { optional: true });
+
+  /** Bumped on every form event, which is what makes the control state reactive. */
+  private readonly revision = signal(0);
+
+  /** A plain signal: the parent may read it before the inputs of this form are set. */
+  private readonly changed = signal(false);
+  readonly dirty = this.changed.asReadonly();
+
+  constructor() {
+    effect((onCleanup) => {
+      const form = this.form();
+      const subscription = form.events.subscribe(() => {
+        this.revision.update((revision) => revision + 1);
+        this.changed.set(form.dirty);
+      });
+      onCleanup(() => subscription.unsubscribe());
+    });
+    // Also runs when the container is shown again, so that nothing is left from the last time.
+    effect(() => {
+      const form = this.form();
+      const value = this.value();
+      if (this.context?.visible() === false) return;
+
+      untracked(() => {
+        const empty = this.config().fields.map((field) => [field.key, emptyValue(field)]);
+        form.reset({ ...Object.fromEntries(empty), ...value });
+        this.revealed.set({});
+      });
+    });
+    effect(() => {
+      const form = this.form();
+      const errors = Object.entries(this.serverErrors());
+      untracked(() => {
+        for (const [key, [message]] of errors) {
+          const control = form.controls[key];
+          control?.setErrors({ server: message });
+          control?.markAsTouched();
+        }
+      });
+    });
+  }
+
+  /** Emits the values when they are valid; otherwise shows every error. */
+  submit(): void {
+    if (this.context?.saving()) return;
+
+    const form = this.form();
+    // A server error is cleared by sending again, not only by editing the field.
+    Object.values(form.controls).forEach((control) => control.updateValueAndValidity());
+    if (form.invalid) {
+      form.markAllAsTouched();
+      return;
+    }
+    this.submitted.emit(
+      Object.fromEntries(
+        this.config().fields.map((field) => [
+          field.key,
+          normalize(field, form.controls[field.key].value),
+        ]),
+      ),
+    );
+  }
+
+  /**
+   * Browsers only submit on Enter when there is a submit button or a single field, and they do it
+   * even while saving. Handling the key makes every form behave the same.
+   */
+  protected submitOnEnter(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    this.submit();
+  }
+
+  protected errorFor(field: FieldConfig): string | null {
+    this.revision();
+    const control = this.form().controls[field.key];
+    if (!control?.touched || !control.errors) return null;
+
+    const [key, detail] = Object.entries(control.errors)[0];
+    if (key === 'server') return detail as string;
+    return field.messages?.[key] ?? TEXTS.form.invalidValue;
+  }
+
+  protected toggle(key: string): void {
+    this.revealed.update((revealed) => ({ ...revealed, [key]: !revealed[key] }));
+  }
+}

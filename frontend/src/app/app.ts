@@ -5,9 +5,12 @@ import { Toast } from 'primeng/toast';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, Toast],
-  // The only toast of the application: notices survive navigation.
+  // The only toast of the application: notices survive navigation. It is loaded right after the
+  // first render, which keeps it out of the initial bundle.
   template: `
-    <p-toast [life]="5000" [breakpoints]="toastBreakpoints" />
+    @defer (on immediate) {
+      <p-toast [life]="5000" [breakpoints]="toastBreakpoints" />
+    }
     <router-outlet />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

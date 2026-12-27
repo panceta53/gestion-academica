@@ -1,18 +1,19 @@
 import { Route, Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth.guard';
+import { guestGuard } from './core/auth/guest.guard';
 import { roleGuard } from './core/auth/role.guard';
 import { MenuItem, PAGES } from './core/constants/navigation';
 import { PATHS } from './core/constants/paths';
 import { TEXTS } from './core/constants/texts';
-import { ShellLayout } from './layout/shell-layout';
-import { PlaceholderPage } from './pages/placeholder/placeholder.page';
-import { SignInPlaceholderPage } from './pages/placeholder/sign-in-placeholder.page';
 import { SessionErrorPage } from './pages/session-error/session-error.page';
+
+const placeholderPage = () =>
+  import('./pages/placeholder/placeholder.page').then((module) => module.PlaceholderPage);
 
 const page = ({ path, label, roles }: MenuItem): Route => ({
   path,
-  component: PlaceholderPage,
+  loadComponent: placeholderPage,
   title: `${label} · ${TEXTS.appName}`,
   canActivate: [roleGuard],
   data: { heading: label, roles },
@@ -21,8 +22,9 @@ const page = ({ path, label, roles }: MenuItem): Route => ({
 export const routes: Routes = [
   {
     path: PATHS.signIn.slice(1),
-    component: SignInPlaceholderPage,
+    loadComponent: () => import('./pages/login/login.page').then((module) => module.LoginPage),
     title: `${TEXTS.signIn} · ${TEXTS.appName}`,
+    canActivate: [guestGuard],
   },
   {
     path: PATHS.sessionError.slice(1),
@@ -31,7 +33,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: ShellLayout,
+    loadComponent: () => import('./layout/shell-layout').then((module) => module.ShellLayout),
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: PATHS.dashboard },

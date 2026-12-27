@@ -34,6 +34,8 @@ function messageFor(status: number, problem: ProblemDetails): string {
       return TEXTS.errors.notFound;
     case 409:
       return problem.detail ?? TEXTS.errors.unexpected;
+    case 429:
+      return problem.detail ?? TEXTS.errors.tooManyAttempts;
     default:
       return TEXTS.errors.unexpected;
   }

@@ -27,12 +27,13 @@ paths:
               type: object
               required: [correo, contrasena]
               properties:
-                correo: { type: string, format: email }
-                contrasena: { type: string }
+                correo: { type: string, format: email, maxLength: 254 }
+                contrasena: { type: string, maxLength: 64 }
       responses:
         '200': { description: Sesión creada y cookie emitida, content: { application/json: { schema: { $ref: '#/components/schemas/Sesion' } } } }
         '400': { $ref: '#/components/responses/Validacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '413': { description: Cuerpo demasiado grande, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
         '429': { $ref: '#/components/responses/DemasiadosIntentos' }
 
   /api/auth/logout:

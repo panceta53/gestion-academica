@@ -3,6 +3,7 @@ using Academic.Api.Errors;
 using Academic.Application.Common.Handlers;
 using Academic.Application.Common.Paging;
 using Academic.Application.Common.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Academic.IntegrationTests.Api;
@@ -11,6 +12,7 @@ namespace Academic.IntegrationTests.Api;
 /// Stands in for a real resource, so the use case pipeline can be exercised over HTTP.
 /// </summary>
 [ApiController]
+[AllowAnonymous]
 [Route("test/probe")]
 public sealed class ProbeController : ControllerBase
 {

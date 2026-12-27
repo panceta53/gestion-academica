@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Academic.IntegrationTests.Api;
@@ -7,6 +8,7 @@ namespace Academic.IntegrationTests.Api;
 /// Stands in for any endpoint that fails, so the error pipeline can be exercised over HTTP.
 /// </summary>
 [ApiController]
+[AllowAnonymous]
 [Route("test/failure")]
 public sealed class ThrowingController : ControllerBase
 {
