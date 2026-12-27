@@ -1,0 +1,57 @@
+<a class="skip-link" href="#content" (click)="skipToContent($event, content)">
+  {{ texts.skipToContent }}
+</a>
+
+<header class="bar">
+  <button
+    #menuToggle
+    type="button"
+    class="icon-button menu-toggle"
+    aria-controls="app-menu"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="texts.toggleMenu"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    <i class="pi pi-bars" aria-hidden="true"></i>
+  </button>
+
+  <span class="brand">{{ texts.appName }}</span>
+
+  @if (user(); as current) {
+    <span class="user">{{ current.correo }} ({{ current.rol }})</span>
+  }
+
+  <button
+    type="button"
+    class="icon-button"
+    [attr.aria-label]="texts.signOut"
+    (click)="logout.emit()"
+  >
+    <i class="pi pi-power-off" aria-hidden="true"></i>
+    <span class="sign-out-label">{{ texts.signOut }}</span>
+  </button>
+</header>
+
+<div class="body">
+  <nav id="app-menu" class="menu" [class.open]="menuOpen()" [attr.aria-label]="texts.mainMenu">
+    <ul>
+      @for (item of menuItems(); track item.path) {
+        <li>
+          <a
+            [routerLink]="['/', item.path]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu(content)"
+          >
+            <i [class]="item.icon" aria-hidden="true"></i>
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <main #content id="content" class="content" tabindex="-1">
+    <ng-content />
+  </main>
+</div>
