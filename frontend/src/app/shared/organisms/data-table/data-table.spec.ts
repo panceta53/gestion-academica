@@ -109,6 +109,13 @@ const pageLink = (page: HTMLElement, number: number) =>
 const search = (app: AppHarness) =>
   app.page.querySelector<HTMLInputElement>('input[type="search"]')!;
 
+/** The row actions, which carry their label as text on a card and as their name in the table. */
+const buttons = (app: AppHarness, label: string) =>
+  Array.from(app.page.querySelectorAll<HTMLButtonElement>('button')).filter(
+    (button) =>
+      button.getAttribute('aria-label')?.startsWith(label) || button.textContent!.trim() === label,
+  );
+
 const text = (app: AppHarness) => app.page.textContent!.replace(/\s+/g, ' ');
 
 /** Answers as a screen of the given width would. */
@@ -132,6 +139,52 @@ describe('HU-BASE-02 · data table', () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify());
   // Components still ask for it while they are destroyed, after each test.
   afterAll(() => vi.unstubAllGlobals());
+
+  it('keeps the focus on a row action when its record is read again', async () => {
+    const app = await openWith(2);
+    const host = app.fixture.debugElement.query(By.directive(ListHost)).componentInstance;
+    const button = () =>
+      app.page.querySelector<HTMLButtonElement>('[aria-label="Editar María Peña"]')!;
+    const focused = button();
+    focused.focus();
+
+    host.list.reload();
+    (await nextList(app)).flush(pageOf(2));
+    await app.settle();
+
+    expect(button()).toBe(focused);
+    expect(document.activeElement).toBe(focused);
+  });
+
+  it.each([
+    ['table', 1440],
+    ['cards', 360],
+  ])('moves the focus to the search box when the focused row leaves the %s', async (_, width) => {
+    screenWidth(width);
+    const app = await openWith(2);
+    const host = app.fixture.debugElement.query(By.directive(ListHost)).componentInstance;
+    buttons(app, 'Editar')[1].focus();
+
+    host.list.reload();
+    (await nextList(app)).flush(pageOf(1));
+    await app.settle();
+
+    expect(document.activeElement).toBe(search(app));
+  });
+
+  it('leaves the focus alone when it is no longer in the rows', async () => {
+    const app = await openWith(2);
+    const host = app.fixture.debugElement.query(By.directive(ListHost)).componentInstance;
+    buttons(app, 'Editar')[1].focus();
+    const header = app.page.querySelector<HTMLButtonElement>('th button')!;
+    header.focus();
+
+    host.list.reload();
+    (await nextList(app)).flush(pageOf(1));
+    await app.settle();
+
+    expect(document.activeElement).toBe(header);
+  });
 
   it('asks for the first page of ten and shows the rows', async () => {
     const { app, request } = await openList();

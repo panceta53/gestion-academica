@@ -7,6 +7,7 @@ export const TEXTS = {
   mainMenu: 'Menú principal',
   skipToContent: 'Saltar al contenido',
   errorTitle: 'Error',
+  successTitle: 'Éxito',
   sessionCheckFailed: 'No fue posible verificar su sesión.',
   retry: 'Reintentar',
   form: {

@@ -11,9 +11,15 @@ import { SessionErrorPage } from './pages/session-error/session-error.page';
 const placeholderPage = () =>
   import('./pages/placeholder/placeholder.page').then((module) => module.PlaceholderPage);
 
+/** Screens already built; the rest still show the placeholder. */
+const builtPages: Partial<Record<string, Route['loadComponent']>> = {
+  [PAGES.students.path]: () =>
+    import('./pages/students/students.page').then((module) => module.StudentsPage),
+};
+
 const page = ({ path, label, roles }: MenuItem): Route => ({
   path,
-  loadComponent: placeholderPage,
+  loadComponent: builtPages[path] ?? placeholderPage,
   title: `${label} · ${TEXTS.appName}`,
   canActivate: [roleGuard],
   data: { heading: label, roles },
