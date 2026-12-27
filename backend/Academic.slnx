@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Academic.Api/Academic.Api.csproj" />
+    <Project Path="src/Academic.Application/Academic.Application.csproj" />
+    <Project Path="src/Academic.Domain/Academic.Domain.csproj" />
+    <Project Path="src/Academic.Infrastructure/Academic.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Academic.ArchitectureTests/Academic.ArchitectureTests.csproj" />
+    <Project Path="tests/Academic.IntegrationTests/Academic.IntegrationTests.csproj" />
+    <Project Path="tests/Academic.UnitTests/Academic.UnitTests.csproj" />
+  </Folder>
+</Solution>

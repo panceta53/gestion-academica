@@ -1,0 +1,408 @@
+openapi: 3.1.0
+info:
+  title: API de gestión académica
+  version: 0.3.0
+  description: Contrato confirmado por el backend. Cambio en 0.3.0, UsuarioSesion incluye nombreProfesor.
+x-estado: confirmado
+security:
+  - sesion: []
+
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      security: []
+      responses:
+        '200': { description: Servicio disponible }
+
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [correo, contrasena]
+              properties:
+                correo: { type: string, format: email }
+                contrasena: { type: string }
+      responses:
+        '200': { description: Sesión creada y cookie emitida, content: { application/json: { schema: { $ref: '#/components/schemas/Sesion' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '429': { $ref: '#/components/responses/DemasiadosIntentos' }
+
+  /api/auth/logout:
+    post:
+      summary: Cerrar sesión
+      security: []
+      responses:
+        '204': { description: Cookie eliminada }
+
+  /api/auth/me:
+    get:
+      summary: Usuario de la sesión
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/UsuarioSesion' } } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /api/estudiantes:
+    get:
+      summary: Listar estudiantes
+      parameters:
+        - { $ref: '#/components/parameters/pagina' }
+        - { $ref: '#/components/parameters/tamanioPagina' }
+        - { $ref: '#/components/parameters/busqueda' }
+        - { $ref: '#/components/parameters/ordenarPor' }
+        - { $ref: '#/components/parameters/direccion' }
+      responses:
+        '200': { description: Página de estudiantes, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaPersonas' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      summary: Crear estudiante
+      requestBody: { $ref: '#/components/requestBodies/Persona' }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Persona' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /api/estudiantes/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/id' }
+    get:
+      summary: Consultar estudiante
+      responses:
+        '200': { description: Estudiante, content: { application/json: { schema: { $ref: '#/components/schemas/Persona' } } } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      summary: Editar estudiante
+      requestBody: { $ref: '#/components/requestBodies/Persona' }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Persona' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      summary: Eliminar estudiante
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/profesores:
+    get:
+      summary: Listar profesores
+      parameters:
+        - { $ref: '#/components/parameters/pagina' }
+        - { $ref: '#/components/parameters/tamanioPagina' }
+        - { $ref: '#/components/parameters/busqueda' }
+        - { $ref: '#/components/parameters/ordenarPor' }
+        - { $ref: '#/components/parameters/direccion' }
+        - { name: sinUsuario, in: query, schema: { type: boolean, default: false }, description: Solo profesores sin cuenta vinculada }
+      responses:
+        '200': { description: Página de profesores, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaPersonas' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      summary: Crear profesor
+      requestBody: { $ref: '#/components/requestBodies/Persona' }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Persona' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /api/profesores/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/id' }
+    get:
+      summary: Consultar profesor
+      responses:
+        '200': { description: Profesor, content: { application/json: { schema: { $ref: '#/components/schemas/Persona' } } } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      summary: Editar profesor
+      requestBody: { $ref: '#/components/requestBodies/Persona' }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Persona' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      summary: Eliminar profesor
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/notas:
+    get:
+      summary: Listar notas
+      parameters:
+        - { $ref: '#/components/parameters/pagina' }
+        - { $ref: '#/components/parameters/tamanioPagina' }
+        - { $ref: '#/components/parameters/busqueda' }
+        - { $ref: '#/components/parameters/ordenarPor' }
+        - { $ref: '#/components/parameters/direccion' }
+        - { name: idEstudiante, in: query, schema: { type: integer } }
+        - { name: idProfesor, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Página de notas, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaNotas' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    post:
+      summary: Crear nota
+      requestBody: { $ref: '#/components/requestBodies/Nota' }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Nota' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/notas/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/id' }
+    get:
+      summary: Consultar nota
+      responses:
+        '200': { description: Nota, content: { application/json: { schema: { $ref: '#/components/schemas/Nota' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      summary: Editar nota
+      requestBody: { $ref: '#/components/requestBodies/Nota' }
+      responses:
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Nota' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+    delete:
+      summary: Eliminar nota
+      responses:
+        '204': { description: Eliminada }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /api/usuarios:
+    get:
+      summary: Listar usuarios
+      parameters:
+        - { $ref: '#/components/parameters/pagina' }
+        - { $ref: '#/components/parameters/tamanioPagina' }
+        - { $ref: '#/components/parameters/busqueda' }
+        - { $ref: '#/components/parameters/ordenarPor' }
+        - { $ref: '#/components/parameters/direccion' }
+      responses:
+        '200': { description: Página de usuarios, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaUsuarios' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    post:
+      summary: Crear usuario
+      requestBody: { $ref: '#/components/requestBodies/Usuario' }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/usuarios/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/id' }
+    get:
+      summary: Consultar usuario
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } } }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      summary: Editar usuario
+      requestBody: { $ref: '#/components/requestBodies/Usuario' }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/usuarios/{id}/estado:
+    parameters:
+      - { $ref: '#/components/parameters/id' }
+    patch:
+      summary: Activar o desactivar usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [activo]
+              properties:
+                activo: { type: boolean }
+      responses:
+        '204': { description: Estado actualizado }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/panel:
+    get:
+      summary: Totales y promedios según el rol
+      responses:
+        '200': { description: Resumen, content: { application/json: { schema: { $ref: '#/components/schemas/Panel' } } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: sesion
+      description: JWT en cookie HttpOnly, Secure y SameSite=Strict. Las solicitudes POST, PUT, PATCH y DELETE exigen además la cabecera X-Requested-With.
+
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    pagina: { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    tamanioPagina: { name: tamanioPagina, in: query, schema: { type: integer, enum: [10, 25, 50], default: 10 } }
+    busqueda: { name: busqueda, in: query, schema: { type: string, maxLength: 100 } }
+    ordenarPor: { name: ordenarPor, in: query, schema: { type: string } }
+    direccion: { name: direccion, in: query, schema: { type: string, enum: [asc, desc] } }
+
+  requestBodies:
+    Persona:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nombre]
+            properties:
+              nombre: { type: string, minLength: 3, maxLength: 100 }
+    Nota:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nombre, idEstudiante, valor]
+            properties:
+              nombre: { type: string, minLength: 3, maxLength: 100 }
+              idEstudiante: { type: integer }
+              idProfesor: { type: integer, description: Obligatorio para Administrador; se toma de la sesión para Profesor }
+              valor: { type: number, minimum: 0, maximum: 5, multipleOf: 0.01 }
+    Usuario:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [correo, rol]
+            properties:
+              correo: { type: string, format: email }
+              contrasena: { type: string, minLength: 8, maxLength: 64, description: Obligatoria al crear }
+              rol: { type: string, enum: [Administrador, Profesor] }
+              idProfesor: { type: [integer, 'null'] }
+
+  schemas:
+    Persona:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+    Nota:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        idProfesor: { type: integer }
+        nombreProfesor: { type: string }
+        idEstudiante: { type: integer }
+        nombreEstudiante: { type: string }
+        valor: { type: number }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        correo: { type: string }
+        rol: { type: string, enum: [Administrador, Profesor] }
+        idProfesor: { type: [integer, 'null'] }
+        nombreProfesor: { type: [string, 'null'] }
+        activo: { type: boolean }
+    UsuarioSesion:
+      type: object
+      properties:
+        id: { type: integer }
+        correo: { type: string }
+        rol: { type: string }
+        idProfesor: { type: [integer, 'null'] }
+        nombreProfesor: { type: [string, 'null'] }
+    Sesion:
+      type: object
+      properties:
+        expiraEn: { type: string, format: date-time }
+        usuario: { $ref: '#/components/schemas/UsuarioSesion' }
+    Paginacion:
+      type: object
+      properties:
+        paginaActual: { type: integer }
+        tamanioPagina: { type: integer }
+        totalRegistros: { type: integer }
+        totalPaginas: { type: integer }
+    PaginaPersonas:
+      allOf:
+        - { $ref: '#/components/schemas/Paginacion' }
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Persona' } }
+    PaginaNotas:
+      allOf:
+        - { $ref: '#/components/schemas/Paginacion' }
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Nota' } }
+    PaginaUsuarios:
+      allOf:
+        - { $ref: '#/components/schemas/Paginacion' }
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Usuario' } }
+    PromedioEstudiante:
+      type: object
+      properties:
+        idEstudiante: { type: integer }
+        nombre: { type: string }
+        promedio: { type: number }
+    Panel:
+      type: object
+      properties:
+        totalEstudiantes: { type: integer }
+        totalProfesores: { type: integer }
+        totalNotas: { type: integer }
+        promedioGeneral: { type: [number, 'null'] }
+        mejores: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/PromedioEstudiante' } }
+        masBajos: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/PromedioEstudiante' } }
+    Problema:
+      type: object
+      description: Problem Details (RFC 9457)
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+
+  responses:
+    Validacion: { description: Datos inválidos, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
+    NoAutenticado: { description: Sin sesión válida, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
+    SinPermiso: { description: Rol sin permiso, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
+    NoEncontrado: { description: Registro inexistente, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
+    Conflicto: { description: Duplicado o registro en uso, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
+    DemasiadosIntentos: { description: Límite de intentos superado, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
