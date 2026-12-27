@@ -50,7 +50,7 @@
         }
       </p-accordion>
     } @else {
-      <p-table [value]="result.items" [lazy]="true" dataKey="id">
+      <p-table [value]="result.items" [lazy]="true" dataKey="id" [rowTrackBy]="trackRow">
         <ng-template pTemplate="header">
           <tr>
             @for (column of config().columns; track column.key) {

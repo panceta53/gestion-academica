@@ -113,4 +113,8 @@ export function typeInto(input: HTMLInputElement, value: string): void {
  * which would otherwise count against the timeout of whichever test navigates there first.
  */
 export const preloadLazyPages = () =>
-  Promise.all([import('./app/pages/login/login.page'), import('./app/layout/shell-layout')]);
+  Promise.all([
+    import('./app/pages/login/login.page'),
+    import('./app/pages/students/students.page'),
+    import('./app/layout/shell-layout'),
+  ]);

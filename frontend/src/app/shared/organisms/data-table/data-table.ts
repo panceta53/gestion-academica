@@ -1,5 +1,15 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { PrimeTemplate } from 'primeng/api';
 import { Accordion, AccordionContent, AccordionHeader, AccordionPanel } from 'primeng/accordion';
@@ -22,6 +32,8 @@ import { FilterBar } from '../../molecules/filter-bar/filter-bar';
 import { SearchInput } from '../../molecules/search-input/search-input';
 
 const SMALL_SCREEN = '(max-width: 767.98px)';
+/** Where the elements that belong to one record live, as a table row or as a card. */
+const RECORD = 'tbody tr, p-accordion-panel';
 
 /** A server-side list: it never pages or sorts in memory, it reports the query it wants. */
 @Component({
@@ -41,6 +53,7 @@ const SMALL_SCREEN = '(max-width: 767.98px)';
   templateUrl: './data-table.html',
   styleUrl: './data-table.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(focusin)': 'focused($event.target)' },
 })
 export class DataTable<T extends TableRow> {
   readonly config = input.required<TableConfig<T>>();
@@ -54,6 +67,9 @@ export class DataTable<T extends TableRow> {
 
   protected readonly texts = TEXTS;
   protected readonly pageSizes = PAGE_SIZES;
+  private readonly searchBox = viewChild.required(SearchInput);
+  /** The last element of a record that had the focus, until the focus moves on within the list. */
+  private recordFocus: HTMLElement | null = null;
 
   protected readonly compact = toSignal(
     inject(BreakpointObserver)
@@ -73,6 +89,39 @@ export class DataTable<T extends TableRow> {
       ? TEXTS.table.noMatches
       : this.config().emptyMessage;
   });
+
+  constructor() {
+    // New data can remove or move the row that had the focus, which leaves it nowhere.
+    afterRenderEffect(() => {
+      this.page();
+      this.error();
+      this.compact();
+      this.recoverFocus();
+    });
+  }
+
+  /** Rows keep their elements, and with them the focus, when their record is read again. */
+  protected readonly trackRow = (_: number, row: T) => row.id;
+
+  protected focused(target: EventTarget | null): void {
+    const element = target as HTMLElement;
+    this.recordFocus = element.closest(RECORD) ? element : null;
+  }
+
+  private recoverFocus(): void {
+    const element = this.recordFocus;
+    if (!element) return;
+    const active = document.activeElement;
+    // A confirmation closing over a removed row still holds the focus for a moment.
+    const lost = !active || active === document.body || !!active.closest('[role="alertdialog"]');
+
+    if (!element.isConnected) {
+      this.recordFocus = null;
+      if (lost) this.searchBox().focus();
+    } else if (active === document.body) {
+      element.focus();
+    }
+  }
 
   protected cell(row: T, column: TableColumn<T>): string {
     return String(row[column.key] ?? TEXTS.table.emptyValue);

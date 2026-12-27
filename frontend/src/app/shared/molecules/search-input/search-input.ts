@@ -59,6 +59,10 @@ export class SearchInput {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
+  focus(): void {
+    this.field().nativeElement.focus();
+  }
+
   protected typed(text: string): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {

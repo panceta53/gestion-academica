@@ -61,12 +61,21 @@ export function injectPagedList<T extends TableRow>(url: string, config: TableCo
     });
   });
 
+  /** Searches from the first page, so that a record the user has just written is on screen. */
+  const show = (busqueda: string) => {
+    const next = { ...query(), busqueda, filtros: {}, pagina: 1 };
+    // Navigating to the current query changes nothing, and the list still has to be read again.
+    if (serialize(toApiParams(next)) === serialize(toApiParams(query()))) resource.reload();
+    else setQuery(next);
+  };
+
   return {
     page: page.asReadonly(),
     query,
     loading: resource.isLoading,
     failed: computed(() => !!resource.error()),
     setQuery,
+    show,
     reload: () => void resource.reload(),
   };
 }

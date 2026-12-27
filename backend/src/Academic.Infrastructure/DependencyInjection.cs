@@ -1,5 +1,6 @@
 using System.Globalization;
 using Academic.Application.Auth;
+using Academic.Application.Students;
 using Academic.Infrastructure.Persistence;
 using Academic.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,7 @@ public static class DependencyInjection
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
         services.AddSingleton<ILoginAttemptLimiter, LoginAttemptLimiter>();
         services.AddScoped<IUserAccounts, UserAccounts>();
+        services.AddScoped<IStudentStore, StudentStore>();
 
         return services;
     }

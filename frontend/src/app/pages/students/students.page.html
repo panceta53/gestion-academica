@@ -1,0 +1,36 @@
+<header>
+  <h1>{{ heading }}</h1>
+  @if (canEdit()) {
+    <p-button icon="pi pi-plus" [label]="texts.create" (onClick)="openForm()" />
+  }
+</header>
+
+<app-data-table
+  [config]="tableConfig()"
+  [page]="list.page()"
+  [query]="list.query()"
+  [loading]="list.loading()"
+  [error]="list.failed()"
+  (queryChange)="list.setQuery($event)"
+  (retry)="list.reload()"
+  (action)="rowAction($event)"
+/>
+
+@if (canEdit()) {
+  <app-form-dialog
+    [title]="edited() ? texts.edit : texts.create"
+    [visible]="formOpen()"
+    [saving]="saving()"
+    [dirty]="form.dirty()"
+    (confirm)="form.submit()"
+    (cancel)="closeForm()"
+  >
+    <app-dynamic-form
+      #form
+      [config]="formConfig"
+      [value]="formValue()"
+      [serverErrors]="serverErrors()"
+      (submitted)="saveStudent($event)"
+    />
+  </app-form-dialog>
+}
