@@ -5,6 +5,8 @@ public enum ErrorKind
     Validation,
     NotFound,
     Conflict,
+    Unauthorized,
+    TooManyRequests,
 }
 
 /// <summary>
@@ -27,6 +29,10 @@ public sealed record ResultError
     public static ResultError NotFound(string detail) => new(ErrorKind.NotFound, detail, NoFields);
 
     public static ResultError Conflict(string detail) => new(ErrorKind.Conflict, detail, NoFields);
+
+    public static ResultError Unauthorized(string detail) => new(ErrorKind.Unauthorized, detail, NoFields);
+
+    public static ResultError TooManyRequests(string detail) => new(ErrorKind.TooManyRequests, detail, NoFields);
 
     private static IReadOnlyDictionary<string, string[]> NoFields { get; } = new Dictionary<string, string[]>();
 }

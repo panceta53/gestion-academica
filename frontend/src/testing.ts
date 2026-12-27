@@ -3,6 +3,7 @@ import {
   provideHttpClientTesting,
   TestRequest,
 } from '@angular/common/http/testing';
+import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
@@ -38,11 +39,14 @@ export interface AppHarness {
 }
 
 /** Boots the real application (routes, guards, interceptors) with a fake HTTP backend. */
-export function startApp(): AppHarness {
+export async function startApp(): Promise<AppHarness> {
   TestBed.configureTestingModule({
+    imports: [App],
     providers: [...appConfig.providers, provideHttpClientTesting()],
   });
 
+  // The deferred toast makes the metadata of the application asynchronous.
+  await TestBed.compileComponents();
   const fixture = TestBed.createComponent(App);
   const http = TestBed.inject(HttpTestingController);
   const router = TestBed.inject(Router);
@@ -76,3 +80,37 @@ export function startApp(): AppHarness {
     },
   };
 }
+
+/** Renders a host component with the providers of the application and a fake HTTP backend. */
+export async function render<T>(host: Type<T>) {
+  TestBed.configureTestingModule({
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
+  const fixture = TestBed.createComponent(host);
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  await settle();
+  return { fixture, settle, page: fixture.nativeElement as HTMLElement };
+}
+
+export function buttonNamed(root: HTMLElement, name: string): HTMLButtonElement {
+  const button = Array.from(root.querySelectorAll('button')).find(
+    (element) => element.textContent!.trim() === name,
+  );
+  if (!button) throw new Error(`There is no button named "${name}"`);
+  return button;
+}
+
+export function typeInto(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+}
+
+/**
+ * Call from `beforeAll`. Importing a lazy page for the first time takes seconds on a cold worker,
+ * which would otherwise count against the timeout of whichever test navigates there first.
+ */
+export const preloadLazyPages = () =>
+  Promise.all([import('./app/pages/login/login.page'), import('./app/layout/shell-layout')]);

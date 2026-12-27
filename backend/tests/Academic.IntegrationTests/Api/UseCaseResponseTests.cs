@@ -65,6 +65,7 @@ public sealed class UseCaseResponseTests : IDisposable
     public async Task Malformed_json_body_answers_400()
     {
         using var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
         using var body = new StringContent("{ \"name\": ", Encoding.UTF8, "application/json");
 
         var response = await client.PostAsync("/test/probe", body);

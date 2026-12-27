@@ -1,0 +1,116 @@
+<div class="toolbar">
+  <app-search-input
+    [label]="config().searchLabel"
+    [value]="query().busqueda"
+    (search)="searched($event)"
+  />
+  <app-filter-bar
+    [filters]="config().filters ?? []"
+    [values]="query().filtros"
+    (filtersChange)="filtered($event)"
+    (clear)="clearFilters()"
+  />
+</div>
+
+@if (error()) {
+  <div class="state" role="alert">
+    <p>{{ texts.errors.unexpected }}</p>
+    <p-button [label]="texts.retry" (onClick)="retry.emit()" />
+  </div>
+} @else if (page(); as result) {
+  <div [attr.aria-busy]="loading()">
+    @if (!result.items.length) {
+      <p class="state" role="status">{{ emptyMessage() }}</p>
+    } @else if (compact()) {
+      <p-accordion [multiple]="true">
+        @for (row of result.items; track row.id) {
+          <p-accordion-panel [value]="row.id">
+            <p-accordion-header
+              ><span class="value">{{ title(row) }}</span></p-accordion-header
+            >
+            <p-accordion-content>
+              <dl>
+                @for (column of details(); track column.key) {
+                  <dt>{{ column.header }}</dt>
+                  <dd>{{ cell(row, column) }}</dd>
+                }
+              </dl>
+              @for (item of config().actions; track item.id) {
+                <p-button
+                  styleClass="card-action"
+                  [fluid]="true"
+                  [outlined]="true"
+                  [icon]="item.icon"
+                  [label]="item.label"
+                  (onClick)="action.emit({ id: item.id, row })"
+                />
+              }
+            </p-accordion-content>
+          </p-accordion-panel>
+        }
+      </p-accordion>
+    } @else {
+      <p-table [value]="result.items" [lazy]="true" dataKey="id">
+        <ng-template pTemplate="header">
+          <tr>
+            @for (column of config().columns; track column.key) {
+              <th scope="col" [attr.aria-sort]="ariaSort(column)">
+                @if (column.sortable) {
+                  <button type="button" class="sort" (click)="sortBy(column)">
+                    {{ column.header }}
+                    <i
+                      class="pi"
+                      aria-hidden="true"
+                      [class.pi-sort-alt]="ariaSort(column) === 'none'"
+                      [class.pi-sort-amount-up-alt]="ariaSort(column) === 'ascending'"
+                      [class.pi-sort-amount-down]="ariaSort(column) === 'descending'"
+                    ></i>
+                  </button>
+                } @else {
+                  {{ column.header }}
+                }
+              </th>
+            }
+            @if (config().actions?.length) {
+              <th scope="col">{{ texts.table.actions }}</th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            @for (column of config().columns; track column.key) {
+              <td class="value">{{ cell(row, column) }}</td>
+            }
+            @if (config().actions?.length) {
+              <td class="actions">
+                @for (item of config().actions; track item.id) {
+                  <p-button
+                    severity="secondary"
+                    [text]="true"
+                    [icon]="item.icon"
+                    [ariaLabel]="item.label + ' ' + title(row)"
+                    (onClick)="action.emit({ id: item.id, row })"
+                  />
+                }
+              </td>
+            }
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+
+  @if (result.totalRegistros) {
+    <p-paginator
+      [first]="(query().pagina - 1) * query().tamanioPagina"
+      [rows]="query().tamanioPagina"
+      [totalRecords]="result.totalRegistros"
+      [rowsPerPageOptions]="pageSizes"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="texts.table.report"
+      (onPageChange)="paginate($event)"
+    />
+  }
+} @else {
+  <p class="state" role="status">{{ texts.table.loading }}</p>
+}

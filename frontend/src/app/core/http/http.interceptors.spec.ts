@@ -15,7 +15,7 @@ function collectNotices(): ToastMessageOptions[] {
 }
 
 async function fail(status: number, body: object | null) {
-  const app = startApp();
+  const app = await startApp();
   await app.open('/panel', ADMIN);
   const notices = collectNotices();
 
@@ -37,7 +37,7 @@ afterEach(() => TestBed.inject(HttpTestingController).verify());
 
 describe('csrfInterceptor', () => {
   it('adds X-Requested-With to API requests', async () => {
-    const app = startApp();
+    const app = await startApp();
     TestBed.inject(HttpClient).post('/api/auth/logout', null).subscribe();
 
     const request = await app.nextRequest('/api/auth/logout');
@@ -76,7 +76,7 @@ describe('errorInterceptor', () => {
   });
 
   it('announces a successful status whose body cannot be read', async () => {
-    const app = startApp();
+    const app = await startApp();
     await app.open('/panel', ADMIN);
     const notices = collectNotices();
     TestBed.inject(HttpClient)
@@ -98,7 +98,7 @@ describe('errorInterceptor', () => {
   });
 
   it('keeps only the expired session notice until it is dismissed', async () => {
-    const app = startApp();
+    const app = await startApp();
     await app.open('/panel', ADMIN);
     const notices = collectNotices();
     const client = TestBed.inject(HttpClient);
@@ -110,5 +110,14 @@ describe('errorInterceptor', () => {
     await app.settle();
 
     expect(notices.map((notice) => !!notice.sticky)).toEqual([false, true]);
+  });
+});
+
+describe('errorInterceptor on 429', () => {
+  it('keeps its own text when the response has no detail, without a notice', async () => {
+    const { error, notices } = await fail(429, null);
+
+    expect(error.message).toBe('Demasiados intentos. Espere un minuto e intente de nuevo.');
+    expect(notices).toEqual([]);
   });
 });

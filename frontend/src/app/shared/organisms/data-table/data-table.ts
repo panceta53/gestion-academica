@@ -1,0 +1,122 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PrimeTemplate } from 'primeng/api';
+import { Accordion, AccordionContent, AccordionHeader, AccordionPanel } from 'primeng/accordion';
+import { Button } from 'primeng/button';
+import { Paginator, PaginatorState } from 'primeng/paginator';
+import { TableModule } from 'primeng/table';
+import { map } from 'rxjs';
+
+import { TEXTS } from '../../../core/constants/texts';
+import {
+  PAGE_SIZES,
+  PagedResult,
+  TableActionEvent,
+  TableColumn,
+  TableConfig,
+  TableQuery,
+  TableRow,
+} from '../../../core/table/table.models';
+import { FilterBar } from '../../molecules/filter-bar/filter-bar';
+import { SearchInput } from '../../molecules/search-input/search-input';
+
+const SMALL_SCREEN = '(max-width: 767.98px)';
+
+/** A server-side list: it never pages or sorts in memory, it reports the query it wants. */
+@Component({
+  selector: 'app-data-table',
+  imports: [
+    Accordion,
+    AccordionContent,
+    AccordionHeader,
+    AccordionPanel,
+    Button,
+    FilterBar,
+    Paginator,
+    PrimeTemplate,
+    SearchInput,
+    TableModule,
+  ],
+  templateUrl: './data-table.html',
+  styleUrl: './data-table.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DataTable<T extends TableRow> {
+  readonly config = input.required<TableConfig<T>>();
+  readonly page = input<PagedResult<T>>();
+  readonly query = input.required<TableQuery>();
+  readonly loading = input(false);
+  readonly error = input(false);
+  readonly queryChange = output<TableQuery>();
+  readonly action = output<TableActionEvent<T>>();
+  readonly retry = output<void>();
+
+  protected readonly texts = TEXTS;
+  protected readonly pageSizes = PAGE_SIZES;
+
+  protected readonly compact = toSignal(
+    inject(BreakpointObserver)
+      .observe(SMALL_SCREEN)
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Columns a card shows below its title. */
+  protected readonly details = computed(() =>
+    this.config().columns.filter((column) => column.key !== this.config().titleKey),
+  );
+
+  protected readonly emptyMessage = computed(() => {
+    const { busqueda, filtros } = this.query();
+    return busqueda || Object.keys(filtros).length
+      ? TEXTS.table.noMatches
+      : this.config().emptyMessage;
+  });
+
+  protected cell(row: T, column: TableColumn<T>): string {
+    return String(row[column.key] ?? TEXTS.table.emptyValue);
+  }
+
+  protected title(row: T): string {
+    return String(row[this.config().titleKey]);
+  }
+
+  protected ariaSort(column: TableColumn<T>): string | null {
+    if (!column.sortable) return null;
+    const { ordenarPor, direccion } = this.query();
+    if (ordenarPor !== column.key) return 'none';
+    return direccion === 'asc' ? 'ascending' : 'descending';
+  }
+
+  protected sortBy(column: TableColumn<T>): void {
+    const ascending = this.ariaSort(column) === 'ascending';
+    this.change({ ordenarPor: column.key, direccion: ascending ? 'desc' : 'asc' });
+  }
+
+  protected paginate({ first = 0, rows }: PaginatorState): void {
+    const { pagina, tamanioPagina } = this.query();
+    const size = rows ?? tamanioPagina;
+    if (size !== tamanioPagina) {
+      this.change({ tamanioPagina: size, pagina: 1 });
+    } else if (first / size + 1 !== pagina) {
+      this.change({ pagina: first / size + 1 });
+    }
+  }
+
+  protected searched(busqueda: string): void {
+    this.change({ busqueda, pagina: 1 });
+  }
+
+  protected filtered(filtros: Record<string, string>): void {
+    this.change({ filtros, pagina: 1 });
+  }
+
+  protected clearFilters(): void {
+    this.change({ busqueda: '', filtros: {}, pagina: 1 });
+  }
+
+  private change(changes: Partial<TableQuery>): void {
+    this.queryChange.emit({ ...this.query(), ...changes });
+  }
+}

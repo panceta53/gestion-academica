@@ -14,14 +14,21 @@ public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandle
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        LogUnhandled(exception, httpContext.TraceIdentifier);
+        // A body over its limit is the fault of the caller, and the server says which status it is.
+        var (status, title) = exception is BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge }
+            ? (StatusCodes.Status413PayloadTooLarge, "La solicitud es demasiado grande.")
+            : (StatusCodes.Status500InternalServerError, "Ocurrió un error inesperado.");
+        if (status == StatusCodes.Status500InternalServerError)
+        {
+            LogUnhandled(exception, httpContext.TraceIdentifier);
+        }
 
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        httpContext.Response.StatusCode = status;
         await httpContext.Response.WriteAsJsonAsync(
             new ProblemDetails
             {
-                Status = StatusCodes.Status500InternalServerError,
-                Title = "Ocurrió un error inesperado.",
+                Status = status,
+                Title = title,
             },
             options: null,
             contentType: "application/problem+json",

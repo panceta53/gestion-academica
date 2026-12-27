@@ -13,7 +13,7 @@ import { toApiError } from './api-error';
  * Statuses every screen reports the same way; the rest are left to the caller.
  * A failure with a 2xx status is a response body that could not be read.
  */
-const isAnnounced = (status: number) =>
+export const isAnnounced = (status: number) =>
   [0, 403, 404, 409].includes(status) || status >= 500 || (status >= 200 && status < 300);
 
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {

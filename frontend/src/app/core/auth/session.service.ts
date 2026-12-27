@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { catchError, Observable, of, tap, throwError } from 'rxjs';
 
 import { ApiError } from '../http/api-error';
@@ -15,21 +15,35 @@ const SESSION_TIMEOUT_MS = 10_000;
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly http = inject(HttpClient);
-  private readonly current = signal<SessionUser | null>(null);
+  /** `undefined` until the server has been asked, `null` when there is no session. */
+  private readonly current = signal<SessionUser | null | undefined>(undefined);
 
-  readonly user = this.current.asReadonly();
+  readonly user = computed(() => this.current() ?? null);
 
   /** Emits `null` when there is no session, and fails when that could not be checked. */
   ensureLoaded(): Observable<SessionUser | null> {
     const user = this.current();
-    if (user) {
+    if (user !== undefined) {
       return of(user);
     }
 
     return this.http.get<SessionUser>('/api/auth/me', { timeout: SESSION_TIMEOUT_MS }).pipe(
       tap((loaded) => this.current.set(loaded)),
-      catchError((error: ApiError) => (error.status === 401 ? of(null) : throwError(() => error))),
+      catchError((error: ApiError) => {
+        if (error.status !== 401) return throwError(() => error);
+        this.clear();
+        return of(null);
+      }),
     );
+  }
+
+  start(user: SessionUser): void {
+    this.current.set(user);
+  }
+
+  /** The session stays open when the server could not be told to close it. */
+  signOut(): Observable<unknown> {
+    return this.http.post('/api/auth/logout', null).pipe(tap(() => this.clear()));
   }
 
   clear(): void {
