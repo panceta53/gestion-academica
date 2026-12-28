@@ -86,6 +86,12 @@ describe('HU-PAN-01 · dashboard', () => {
     expect(text(app)).toContain('Promedio general: 3.50');
   });
 
+  it('HU-PAN-01 · E2 does not show a teacher the total of teachers', async () => {
+    const app = await openDashboard(SUMMARY, TEACHER);
+
+    expect(cards(app).map((card) => card.label)).toEqual(['Estudiantes', 'Notas']);
+  });
+
   it('HU-PAN-01 · E3 says that there are no grades yet', async () => {
     const app = await openDashboard({
       ...SUMMARY,
@@ -101,18 +107,24 @@ describe('HU-PAN-01 · dashboard', () => {
     expect(cards(app)[2].value).toBe('0');
   });
 
-  it('shows skeletons while the summary loads', async () => {
-    const app = await visit('/panel');
-    const request = await nextSummary(app);
-    app.fixture.detectChanges();
+  it.each([
+    { user: ADMIN, skeletons: 3 },
+    { user: TEACHER, skeletons: 2 },
+  ])(
+    'shows $skeletons skeletons to the $user.rol while the summary loads',
+    async ({ user, skeletons }) => {
+      const app = await visit('/panel', user);
+      const request = await nextSummary(app);
+      app.fixture.detectChanges();
 
-    expect(app.page.querySelectorAll('app-stat-card p-skeleton')).toHaveLength(3);
-    expect(text(app)).not.toContain('Aún no hay notas registradas.');
+      expect(app.page.querySelectorAll('app-stat-card p-skeleton')).toHaveLength(skeletons);
+      expect(text(app)).not.toContain('Aún no hay notas registradas.');
 
-    answer(app, request, SUMMARY);
-    await app.settle();
-    expect(app.page.querySelector('p-skeleton')).toBeNull();
-  });
+      answer(app, request, SUMMARY);
+      await app.settle();
+      expect(app.page.querySelector('p-skeleton')).toBeNull();
+    },
+  );
 
   it('offers a retry after a failure and keeps the menu', async () => {
     const app = await visit('/panel');

@@ -4,6 +4,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Button } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 
+import { SessionService } from '../../core/auth/session.service';
+import { isAllowed } from '../../core/constants/navigation';
 import { TEXTS } from '../../core/constants/texts';
 import { GradeTag } from '../../shared/atoms/grade-tag/grade-tag';
 import { StatCard } from '../../shared/molecules/stat-card/stat-card';
@@ -27,7 +29,9 @@ export class DashboardPage {
 
   protected readonly texts = DASHBOARD_TEXTS;
   protected readonly commonTexts = TEXTS;
-  protected readonly cards = STAT_CARDS;
+  // Read once: the route is behind the session guard, so there is a user.
+  private readonly role = inject(SessionService).user()!.rol;
+  protected readonly cards = STAT_CARDS.filter((card) => isAllowed(card.roles, this.role));
 
   protected readonly summaryResource = rxResource({
     stream: () => this.http.get<DashboardSummary>(DASHBOARD_URL),
