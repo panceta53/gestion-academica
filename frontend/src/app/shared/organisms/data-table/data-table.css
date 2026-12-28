@@ -31,6 +31,27 @@ dd {
   overflow-wrap: anywhere;
 }
 
+/*
+ * In a table, `anywhere` lets a column shrink until ordinary words and tags are cut in two. A word
+ * too long to fit widens the table instead, which scrolls on its own.
+ */
+td.value {
+  overflow-wrap: break-word;
+}
+
+/* Tablets: the widest tables only fit beside the menu with tighter cells. */
+@media (max-width: 63.98rem) {
+  ::ng-deep .p-datatable .p-datatable-thead > tr > th,
+  ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+    padding-inline: 0.375rem;
+  }
+
+  .actions ::ng-deep .p-button {
+    width: 2rem;
+    padding-inline: 0;
+  }
+}
+
 .sort {
   display: inline-flex;
   align-items: center;

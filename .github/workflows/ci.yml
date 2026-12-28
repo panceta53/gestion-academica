@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Restore
+        run: dotnet restore Academic.slnx
+      - name: Check format
+        run: dotnet format Academic.slnx --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build Academic.slnx --configuration Release --no-restore
+      - name: Architecture tests
+        run: dotnet test tests/Academic.ArchitectureTests --configuration Release --no-build
+      # The integration tests start their own PostgreSQL with the Docker of the runner.
+      - name: Tests with coverage
+        run: dotnet test Academic.slnx --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory coverage
+      - name: Require 80 % line coverage in Domain and Application
+        run: |
+          dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.4 --tool-path tools
+          tools/reportgenerator "-reports:coverage/*/coverage.cobertura.xml" -targetdir:coverage/report \
+            "-reporttypes:JsonSummary;MarkdownSummaryGithub" "-assemblyfilters:+Academic.Domain;+Academic.Application"
+          cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          jq -e '.summary.linecoverage >= 80' coverage/report/Summary.json
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Check format
+        run: npx prettier --check .
+      - name: Tests with coverage
+        run: npm test -- --watch=false --coverage
+      - name: Build
+        run: npm run build
+
+  containers:
+    name: Containers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the whole system and sign in
+        run: |
+          docker compose up --build --detach --wait
+          curl --fail --silent --show-error --output /dev/null http://localhost:8088/
+          curl --fail --silent --show-error --output /dev/null http://localhost:8088/api/auth/login \
+            --header 'X-Requested-With: ci' --header 'Content-Type: application/json' \
+            --data '{"correo":"admin@colegio.edu.co","contrasena":"Demo1234"}'

@@ -1,0 +1,7 @@
+# Text files are stored and checked out with LF on every system, as .editorconfig requires.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

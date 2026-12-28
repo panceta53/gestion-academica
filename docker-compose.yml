@@ -1,0 +1,64 @@
+# Local demo: `docker compose up` starts the database with sample data, the API and the web client.
+# The only port published on the host is the web one, and only on this computer.
+name: gestion-academica
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: academic
+      POSTGRES_USER: academic
+      # DEMO ONLY. The database publishes no port: only the containers of this project reach it.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-only-not-a-secret}
+    volumes:
+      # Run once, in this order, when the data volume is empty.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server that runs the scripts above only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "academic", "-d", "academic"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      # The image ships no Kerberos library: without the last option the driver logs an error trying it.
+      ConnectionStrings__Academic: Host=db;Database=academic;Username=academic;Password=${POSTGRES_PASSWORD:-demo-only-not-a-secret};GSS Encryption Mode=Disable
+      Database__MigrateOnStartup: "true"
+      # Empty by default: the container generates a random key on start.
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-}
+      # Only proxies of this network may say which address a request comes from.
+      ForwardedHeaders__TrustedNetworks__0: ${APP_SUBNET:-10.231.57.0/24}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no HTTP client, so the request is written by hand.
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${APP_PORT:-8088}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${APP_SUBNET:-10.231.57.0/24}
+
+volumes:
+  db-data:

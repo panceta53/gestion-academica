@@ -25,9 +25,7 @@ export interface PeopleScreen {
 }
 
 export const personTable = (emptyMessage: string): TableConfig<Person> => ({
-  columns: [
-    { key: 'nombre', header: 'Nombre', sortable: true },
-  ],
+  columns: [{ key: 'nombre', header: 'Nombre', sortable: true }],
   titleKey: 'nombre',
   searchLabel: 'Buscar por nombre',
   emptyMessage,

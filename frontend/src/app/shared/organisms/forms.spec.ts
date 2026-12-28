@@ -148,7 +148,9 @@ const dialog = (page: HTMLElement) => page.querySelector<HTMLElement>('.form-dia
 const confirmation = () => document.querySelector<HTMLElement>('.p-confirmdialog');
 
 const pressEscape = (target: Element) =>
-  target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+  );
 
 @Component({
   imports: [ConfirmHost, FormDialog, StepWizard],

@@ -9,4 +9,6 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  /* When the button wraps below the heading, nothing else keeps it apart from the toolbar. */
+  padding-bottom: 0.5rem;
 }
