@@ -55,9 +55,9 @@ Escenario 3: Contenido del ZIP
 | Factor | 0–3 | Justificación |
 |---|---|---|
 | Complejidad técnica | 2 | Contenedores, proxy y CI. |
-| Incertidumbre | 1 | Fecha de entrega sin definir (GAP-04). |
+| Incertidumbre | 1 | Entorno del equipo de destino desconocido. |
 | Volumen | 3 | Siete entregables. |
 | Dependencias / riesgo | 1 | Cierra el proyecto. |
 | **Total → Puntos** | 7 → **5** | |
 
-**Veredicto:** Lista con supuestos (GAP-04)
+**Veredicto:** Lista

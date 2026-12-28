@@ -122,15 +122,14 @@ Los nombres de tablas y columnas del enunciado se respetan literalmente.
 | ADR-09 | Tema de PrimeNG con color primario verde. | Identidad visual definida por el candidato. |
 | ADR-10 | Recursos y campos del API en español, tal como los nombra el enunciado; código interno en inglés. | El contrato refleja el dominio pedido. |
 
-## 10. Supuestos y vacíos
+## 10. Supuestos aplicados
 
 | ID | Supuesto aplicado | Severidad | Estado |
 |---|---|---|---|
-| GAP-01 | La escala de notas es de 0.00 a 5.00. | Parametrizable | Por confirmar |
-| GAP-02 | No se permite eliminar registros con notas asociadas (sin borrado en cascada). | Parametrizable | Por confirmar |
-| GAP-03 | Los usuarios iniciales se crean como datos semilla. | Parametrizable | Por confirmar |
-| GAP-04 | La fecha límite de entrega no está definida. | Parametrizable | Abierto |
-| GAP-05 | La sesión dura 60 minutos y no se renueva. | Parametrizable | Por confirmar |
+| GAP-01 | La escala de notas es de 0.00 a 5.00. | Parametrizable | Aplicado |
+| GAP-02 | No se permite eliminar registros con notas asociadas (sin borrado en cascada). | Parametrizable | Aplicado |
+| GAP-03 | Los usuarios iniciales se crean como datos semilla. | Parametrizable | Aplicado |
+| GAP-05 | La sesión dura 60 minutos y no se renueva. | Parametrizable | Aplicado |
 
 ## 11. Historias
 

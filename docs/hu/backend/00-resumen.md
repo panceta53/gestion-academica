@@ -35,7 +35,7 @@
 | HU-BE-NOT-02 | 8 | Lista con supuestos (GAP-01) |
 | HU-BE-USU-01 | 8 | Lista |
 | HU-BE-PAN-01 | 3 | Lista |
-| HU-BE-OPS-01 | 5 | Lista con supuestos (GAP-04) |
+| HU-BE-OPS-01 | 5 | Lista |
 
 **Total backend:** 55 puntos en 10 historias. Frontend: 58 puntos en 13 historias.
 
