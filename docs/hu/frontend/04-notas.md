@@ -82,8 +82,6 @@ Escenario 5: Rango inválido
 | Dependencias / riesgo | 2 | Tres recursos. |
 | **Total → Puntos** | 6 → **5** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-NOT-02 — Gestionar notas
@@ -175,5 +173,3 @@ Escenario 4: Eliminar
 | Volumen | 2 | Formulario y tres acciones. |
 | Dependencias / riesgo | 3 | Depende de los tres recursos. |
 | **Total → Puntos** | 9 → **8** | |
-
-**Veredicto:** Lista con supuestos (GAP-01)

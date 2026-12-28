@@ -57,8 +57,6 @@ Escenario 2: Cuenta propia
 | Dependencias / riesgo | 2 | Afecta el acceso. |
 | **Total → Puntos** | 4 → **3** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-USU-02 — Crear y editar usuarios
@@ -139,5 +137,3 @@ Escenario 4: Contraseña débil
 | Volumen | 2 | Asistente y formulario de edición. |
 | Dependencias / riesgo | 2 | Accesos y vínculo con profesor. |
 | **Total → Puntos** | 6 → **5** | |
-
-**Veredicto:** Lista

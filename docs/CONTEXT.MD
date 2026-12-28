@@ -4,8 +4,7 @@
 |---|---|
 | Versión | 0.5 |
 | Fecha | 2026-12-27 |
-| Estado | Revisado por el candidato — 2026-12-27 |
-| Fuentes | F1: enunciado "Prueba Técnica .NET" (PDF) · F2: audio del evaluador · F3: decisiones del candidato |
+| Fuentes | F1: enunciado "Prueba Técnica .NET" (PDF) · F2: audio del evaluador · F3: decisiones de diseño |
 
 ## 1. Problema y objetivo
 
@@ -119,7 +118,7 @@ Los nombres de tablas y columnas del enunciado se respetan literalmente.
 | ADR-06 | Código en inglés; interfaz, mensajes y documentación en español. | Convención de la industria y requisito del evaluador. |
 | ADR-07 | Backend y frontend separados (`backend/` y `frontend/`), cada uno con su solución, Dockerfile y pruebas; solo se comunican por el API. | Despliegue y evolución independientes. |
 | ADR-08 | Componentes propios y configurables para tabla, formulario, modal y asistente por pasos, construidos desde cero sobre PrimeNG con Atomic Design. | Comportamiento uniforme sin repetir código en cada página. |
-| ADR-09 | Tema de PrimeNG con color primario verde. | Identidad visual definida por el candidato. |
+| ADR-09 | Tema de PrimeNG con color primario verde. | Identidad visual propia. |
 | ADR-10 | Recursos y campos del API en español, tal como los nombra el enunciado; código interno en inglés. | El contrato refleja el dominio pedido. |
 
 ## 10. Supuestos aplicados

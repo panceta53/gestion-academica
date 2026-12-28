@@ -5,7 +5,6 @@
 | Versión | 1.1 |
 | Fecha | 2026-12-27 |
 | Derivado de | CONTEXT.MD v0.5 · MOCKUPS.MD v1.1 · CONTRATOS.yaml v0.3 |
-| Estado | Aprobado |
 
 ## 1. Resumen ejecutivo
 
@@ -59,21 +58,21 @@ La aplicación permite a un colegio llevar sus estudiantes, profesores y notas. 
 
 ## 5. Calificación y orden
 
-| HU | Título | Puntos | Factor dominante | Ambigüedad | Veredicto |
-|---|---|---|---|---|---|
-| HU-BASE-01 | Estructura, tema y sesión en cliente | 5 | Volumen | Baja | Lista |
-| HU-BASE-02 | Tabla genérica responsiva | 8 | Complejidad | Baja | Lista |
-| HU-BASE-03 | Formulario, modal y asistente | 8 | Volumen | Baja | Lista |
-| HU-AUT-01 | Iniciar sesión | 3 | Integración | Baja | Lista |
-| HU-EST-01 | Listar estudiantes | 3 | Integración | Baja | Lista |
-| HU-EST-02 | Gestionar estudiantes | 3 | Volumen | Baja | Lista con supuestos (GAP-02) |
-| HU-PRO-01 | Listar profesores | 2 | Patrón repetido | Baja | Lista |
-| HU-PRO-02 | Gestionar profesores | 2 | Patrón repetido | Baja | Lista con supuestos (GAP-02) |
-| HU-NOT-01 | Listar y filtrar notas | 5 | Filtros y rol | Baja | Lista |
-| HU-NOT-02 | Gestionar notas | 8 | Reglas y permisos | Baja | Lista con supuestos (GAP-01) |
-| HU-USU-01 | Listar y activar usuarios | 3 | Reglas | Baja | Lista |
-| HU-USU-02 | Crear y editar usuarios | 5 | Asistente por pasos | Baja | Lista |
-| HU-PAN-01 | Ver panel | 3 | Volumen | Baja | Lista |
+| HU | Título | Puntos | Factor dominante | Ambigüedad |
+|---|---|---|---|---|
+| HU-BASE-01 | Estructura, tema y sesión en cliente | 5 | Volumen | Baja |
+| HU-BASE-02 | Tabla genérica responsiva | 8 | Complejidad | Baja |
+| HU-BASE-03 | Formulario, modal y asistente | 8 | Volumen | Baja |
+| HU-AUT-01 | Iniciar sesión | 3 | Integración | Baja |
+| HU-EST-01 | Listar estudiantes | 3 | Integración | Baja |
+| HU-EST-02 | Gestionar estudiantes | 3 | Volumen | Baja |
+| HU-PRO-01 | Listar profesores | 2 | Patrón repetido | Baja |
+| HU-PRO-02 | Gestionar profesores | 2 | Patrón repetido | Baja |
+| HU-NOT-01 | Listar y filtrar notas | 5 | Filtros y rol | Baja |
+| HU-NOT-02 | Gestionar notas | 8 | Reglas y permisos | Baja |
+| HU-USU-01 | Listar y activar usuarios | 3 | Reglas | Baja |
+| HU-USU-02 | Crear y editar usuarios | 5 | Asistente por pasos | Baja |
+| HU-PAN-01 | Ver panel | 3 | Volumen | Baja |
 
 **Total:** 58 puntos · 13 historias · ninguna de 13 puntos. Las de 8 puntos se justifican en su archivo.
 

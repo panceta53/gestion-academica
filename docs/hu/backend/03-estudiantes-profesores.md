@@ -74,8 +74,6 @@ Escenario 3: Profesor sin permiso
 | Dependencias / riesgo | 1 | Autenticación. |
 | **Total → Puntos** | 7 → **5** | |
 
-**Veredicto:** Lista con supuestos (GAP-02)
-
 ---
 
 ## HU-BE-PRO-01 — Exponer el recurso de profesores
@@ -139,5 +137,3 @@ Escenario 3: Filtrar sin usuario
 | Volumen | 2 | Cinco endpoints repetidos. |
 | Dependencias / riesgo | 1 | Usuarios. |
 | **Total → Puntos** | 5 → **3** | |
-
-**Veredicto:** Lista con supuestos (GAP-02)

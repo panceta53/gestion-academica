@@ -1,8 +1,8 @@
 # MOCKUPS — Sistema de gestión académica
 
-| Versión | Fecha | Derivado de | Stack | Estado |
-|---|---|---|---|---|
-| 1.1 | 2026-12-27 | CONTEXT.MD v0.3 | Angular 21 + PrimeNG, tema verde | Aprobado |
+| Versión | Fecha | Derivado de | Stack |
+|---|---|---|---|
+| 1.1 | 2026-12-27 | CONTEXT.MD v0.3 | Angular 21 + PrimeNG, tema verde |
 
 ## 1. Navegación
 
@@ -387,9 +387,3 @@ Escenario: Autodesactivación
   Cuando intenta quitarse su propio rol
   Entonces ve "No puede modificar su propio rol ni desactivarse." y no hay cambios
 ```
-
-## 4. Registro de aprobación
-
-| Pantalla | Estado | Observaciones | Fecha |
-|---|---|---|---|
-| Todas | Aprobado | Sin observaciones | 2026-12-27 |
