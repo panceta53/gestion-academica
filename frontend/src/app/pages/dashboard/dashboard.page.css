@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cards,
+.rankings {
+  display: grid;
+  gap: 1rem;
+}
+
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.rankings {
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+/* Stacked in one column on phones. */
+@media (max-width: 40rem) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.overall {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+td {
+  overflow-wrap: anywhere;
+}
+
+.average {
+  width: 8rem;
+  text-align: right;
+}
+
+.state {
+  text-align: center;
+}
