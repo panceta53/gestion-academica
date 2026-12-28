@@ -50,6 +50,30 @@
             [fluid]="true"
           />
         }
+        @case ('decimal') {
+          <input
+            pInputText
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            [id]="id"
+            [formControlName]="field.key"
+            [attr.aria-required]="!!field.required"
+            [attr.aria-invalid]="!!error"
+            [attr.aria-describedby]="error ? id + '-error' : null"
+            [invalid]="!!error"
+            (input)="showPoint(field.key, $any($event.target))"
+          />
+        }
+        @case ('remote') {
+          <app-remote-select
+            [source]="field.source!"
+            [inputId]="id"
+            [ariaLabelledBy]="id + '-label'"
+            [formControlName]="field.key"
+            [invalid]="!!error"
+          />
+        }
         @case ('select') {
           <p-select
             [inputId]="id"

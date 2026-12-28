@@ -20,6 +20,8 @@ public static class ResultExtensions
                 controller.Problem(error.Detail, statusCode: StatusCodes.Status409Conflict),
             { Kind: ErrorKind.Unauthorized } error =>
                 controller.Problem(error.Detail, statusCode: StatusCodes.Status401Unauthorized),
+            { Kind: ErrorKind.Forbidden } error =>
+                controller.Problem(error.Detail, statusCode: StatusCodes.Status403Forbidden),
             { Kind: ErrorKind.TooManyRequests } error =>
                 controller.Problem(error.Detail, statusCode: StatusCodes.Status429TooManyRequests),
             var error => throw new InvalidOperationException($"Unmapped error kind: {error.Kind}."),

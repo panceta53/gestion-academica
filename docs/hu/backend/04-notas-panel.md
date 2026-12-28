@@ -50,10 +50,24 @@ Escenario 3: Filtros combinados
   Dado 640 notas
   Cuando un administrador filtra idEstudiante=1 y busqueda="Parcial"
   Entonces responde 200 solo con las notas que cumplen ambos criterios
+
+@RN-11 @RN-07
+Escenario 4: Rango de valor
+  Dado el profesor 1 con sesión
+  Cuando consulta GET /api/notas?valorMax=2.99
+  Entonces responde 200 solo con sus notas de valor 2.99 o menor
+
+@RN-03
+Escenario 5: Rango inválido
+  Dado un usuario con sesión
+  Cuando consulta GET /api/notas?valorMin=4&valorMax=3
+  Entonces responde 400 con el error en el campo valorMin
 ```
 
 ### Casos de Error / Borde
 - Filtro por un estudiante inexistente: 200 con lista vacía.
+- `valorMin` y `valorMax` son opcionales e incluyentes, de 0.00 a 5.00 con máximo dos decimales y punto decimal. Fuera de eso, o con coma: 400 "El valor debe estar entre 0.00 y 5.00." en ese parámetro.
+- `valorMin` mayor que `valorMax`: 400 "El valor mínimo no puede ser mayor que el máximo." en `valorMin`.
 - Orden por `estudiante`, `profesor`, `valor`, `nombre` o `id`, siempre con desempate por `id`.
 - RNF-01: con 10 000 notas, el percentil 95 del listado es de 300 ms o menos en local.
 

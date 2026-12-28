@@ -28,6 +28,7 @@ import {
   TableQuery,
   TableRow,
 } from '../../../core/table/table.models';
+import { GradeTag } from '../../atoms/grade-tag/grade-tag';
 import { FilterBar } from '../../molecules/filter-bar/filter-bar';
 import { SearchInput } from '../../molecules/search-input/search-input';
 
@@ -45,6 +46,7 @@ const RECORD = 'tbody tr, p-accordion-panel';
     AccordionPanel,
     Button,
     FilterBar,
+    GradeTag,
     Paginator,
     PrimeTemplate,
     SearchInput,
@@ -61,6 +63,7 @@ export class DataTable<T extends TableRow> {
   readonly query = input.required<TableQuery>();
   readonly loading = input(false);
   readonly error = input(false);
+  readonly errorMessage = input<string>(TEXTS.errors.unexpected);
   readonly queryChange = output<TableQuery>();
   readonly action = output<TableActionEvent<T>>();
   readonly retry = output<void>();
@@ -79,8 +82,21 @@ export class DataTable<T extends TableRow> {
   );
 
   /** Columns a card shows below its title. */
-  protected readonly details = computed(() =>
-    this.config().columns.filter((column) => column.key !== this.config().titleKey),
+  protected readonly details = computed(() => {
+    const { columns, titleKey, subtitleKey } = this.config();
+    return columns.filter(
+      ({ key, type }) => key !== titleKey && key !== subtitleKey && type !== 'grade',
+    );
+  });
+
+  /** A card with nothing to show inside is not worth opening. */
+  protected readonly expandable = computed(
+    () => !!(this.details().length || this.config().actions?.length),
+  );
+
+  /** Grades a card shows beside its title. */
+  protected readonly grades = computed(() =>
+    this.config().columns.filter((column) => column.type === 'grade'),
   );
 
   protected readonly emptyMessage = computed(() => {
@@ -128,19 +144,28 @@ export class DataTable<T extends TableRow> {
   }
 
   protected title(row: T): string {
-    return String(row[this.config().titleKey]);
+    const { titleKey, subtitleKey } = this.config();
+    return [titleKey, ...(subtitleKey ? [subtitleKey] : [])].map((key) => row[key]).join(' · ');
+  }
+
+  protected grade(row: T, column: TableColumn<T>): number {
+    return Number(row[column.key]);
+  }
+
+  private sortKey(column: TableColumn<T>): string {
+    return column.sortKey ?? column.key;
   }
 
   protected ariaSort(column: TableColumn<T>): string | null {
     if (!column.sortable) return null;
     const { ordenarPor, direccion } = this.query();
-    if (ordenarPor !== column.key) return 'none';
+    if (ordenarPor !== this.sortKey(column)) return 'none';
     return direccion === 'asc' ? 'ascending' : 'descending';
   }
 
   protected sortBy(column: TableColumn<T>): void {
     const ascending = this.ariaSort(column) === 'ascending';
-    this.change({ ordenarPor: column.key, direccion: ascending ? 'desc' : 'asc' });
+    this.change({ ordenarPor: this.sortKey(column), direccion: ascending ? 'desc' : 'asc' });
   }
 
   protected paginate({ first = 0, rows }: PaginatorState): void {

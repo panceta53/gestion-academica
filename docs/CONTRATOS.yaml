@@ -153,6 +153,14 @@ paths:
         - { $ref: '#/components/parameters/direccion' }
         - { name: idEstudiante, in: query, schema: { type: integer } }
         - { name: idProfesor, in: query, schema: { type: integer } }
+        - name: valorMin
+          in: query
+          description: Valor mínimo, incluido. Punto decimal. No puede superar a valorMax.
+          schema: { type: number, minimum: 0, maximum: 5, multipleOf: 0.01 }
+        - name: valorMax
+          in: query
+          description: Valor máximo, incluido. Punto decimal.
+          schema: { type: number, minimum: 0, maximum: 5, multipleOf: 0.01 }
       responses:
         '200': { description: Página de notas, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaNotas' } } } }
         '400': { $ref: '#/components/responses/Validacion' }

@@ -18,7 +18,7 @@
 | Nivel | Pieza | Existe / Nueva | Estado |
 |---|---|---|---|
 | Page | `StudentsPage` (`/estudiantes`) | Nueva | `studentsResource` |
-| Organism | `DataTable` (`STUDENTS_TABLE`: ID, Nombre) | HU-BASE-02 | Vacío: "No hay estudiantes registrados." |
+| Organism | `DataTable` (`STUDENTS_TABLE`: Nombre) | HU-BASE-02 | Vacío: "No hay estudiantes registrados." |
 
 ### Lógica / Validaciones
 - Orden predeterminado: nombre ascendente.
@@ -164,7 +164,7 @@ Escenario 4: Eliminación bloqueada
 **Yo como** Administrador o Profesor, **quiero** consultar los profesores paginados, **para** ubicar quién asigna las notas.
 
 ### Componentes UI
-`TeachersPage` (`/profesores`, nueva) con `DataTable` (`TEACHERS_TABLE`: ID, Nombre). Vacío: "No hay profesores registrados."
+`TeachersPage` (`/profesores`, nueva) con `DataTable` (`TEACHERS_TABLE`: Nombre). Vacío: "No hay profesores registrados."
 
 ### Lógica / Validaciones
 Igual que HU-EST-01: orden por nombre, búsqueda y columna de acciones solo para el Administrador.

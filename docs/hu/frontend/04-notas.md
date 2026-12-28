@@ -12,24 +12,26 @@
 | **Estimación** | 5 pts |
 
 ### Narrativa
-**Yo como** Administrador o Profesor, **quiero** filtrar las notas por estudiante y profesor, **para** revisar el desempeño sin buscar fila por fila.
+**Yo como** Administrador o Profesor, **quiero** filtrar las notas por estudiante, profesor y rango de valor, **para** revisar el desempeño sin buscar fila por fila.
 
 ### Componentes UI
 | Nivel | Pieza | Existe / Nueva | Estado |
 |---|---|---|---|
 | Page | `GradesPage` (`/notas`) | Nueva | `gradesResource` |
-| Organism | `DataTable` (`GRADES_TABLE`: ID, Nota, Estudiante, Profesor, Valor) | HU-BASE-02 | Vacío: "No hay notas registradas." |
-| Molecule | `FilterBar`: estudiante y profesor con búsqueda | HU-BASE-02 | Cargando opciones |
+| Organism | `DataTable` (`GRADES_TABLE`: Nota, Estudiante, Profesor, Valor) | HU-BASE-02 | Vacío: "No hay notas registradas." |
+| Molecule | `FilterBar`: estudiante y profesor con búsqueda; valor mínimo y máximo | HU-BASE-02 | Cargando opciones |
 | Atom | `GradeTag` | Nueva | Verde desde 3.00, rojo por debajo |
 
 ### Lógica / Validaciones
 - Los selectores de filtro consultan al API al escribir (10 opciones por consulta).
+- Valor mínimo y máximo son opcionales e incluyentes, admiten coma o punto y se aplican 300 ms después de escribir.
+- Con un valor inválido, o mínimo mayor que máximo, se muestra el motivo y no se consulta.
 - Con rol Profesor no existen la columna ni el filtro de profesor.
-- Orden predeterminado: ID descendente.
+- Orden predeterminado: las más recientes primero (el id no se muestra).
 - El valor se muestra con dos decimales.
 
 ### Backend / BD
-`GET /api/notas?idEstudiante&idProfesor&busqueda&ordenarPor&direccion&pagina&tamanioPagina`: 200, 400, 401, 403, 500.
+`GET /api/notas?idEstudiante&idProfesor&valorMin&valorMax&busqueda&ordenarPor&direccion&pagina&tamanioPagina`: 200, 400, 401, 403, 500.
 
 ### Criterios de Aceptación
 ```gherkin
@@ -50,12 +52,25 @@ Escenario 3: Limpiar filtros
   Dado un filtro de estudiante aplicado
   Cuando pulsa "Limpiar filtros"
   Entonces ve el listado completo en la página 1
+
+@RN-11
+Escenario 4: Quién está perdiendo
+  Dado el listado de notas
+  Cuando escribe "2,99" como valor máximo
+  Entonces ve solo las notas de 2.99 o menor, desde la página 1
+
+@RN-03
+Escenario 5: Rango inválido
+  Dado un valor máximo de "3"
+  Cuando escribe "4" como valor mínimo
+  Entonces ve "El valor mínimo no puede ser mayor que el máximo." y no se consulta
 ```
 
 ### Casos de Error / Borde
 - Un profesor que añade `idProfesor` ajeno en la URL recibe el aviso de falta de permisos y ningún dato.
 - Recargar con filtros en la URL restaura los selectores con sus nombres.
-- Combinar búsqueda y dos filtros aplica los tres a la vez.
+- Combinar búsqueda y filtros los aplica todos a la vez.
+- El rango queda en la URL; un valor inválido en la URL se descarta, y un rango invertido descarta ambos.
 - En móvil, el título de la tarjeta es "nota · estudiante" con el valor a la derecha.
 
 ### Calificación Fibonacci

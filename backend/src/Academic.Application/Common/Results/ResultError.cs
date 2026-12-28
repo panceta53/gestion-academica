@@ -7,6 +7,7 @@ public enum ErrorKind
     Conflict,
     Unauthorized,
     TooManyRequests,
+    Forbidden,
 }
 
 /// <summary>
@@ -31,6 +32,8 @@ public sealed record ResultError
     public static ResultError Conflict(string detail) => new(ErrorKind.Conflict, detail, NoFields);
 
     public static ResultError Unauthorized(string detail) => new(ErrorKind.Unauthorized, detail, NoFields);
+
+    public static ResultError Forbidden(string detail) => new(ErrorKind.Forbidden, detail, NoFields);
 
     public static ResultError TooManyRequests(string detail) => new(ErrorKind.TooManyRequests, detail, NoFields);
 

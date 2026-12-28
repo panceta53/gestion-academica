@@ -22,16 +22,28 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 
 import { TEXTS } from '../../../core/constants/texts';
+import { withPoint } from '../../../core/format/decimal';
 import { FormField } from '../../molecules/form-field/form-field';
+import { RemoteSelect } from '../../molecules/remote-select/remote-select';
 import { FieldConfig, FieldValue, FormConfig, FormValue } from './form-config';
 import { FormContext } from './form-context';
 
 let instances = 0;
 
-const emptyValue = (field: FieldConfig): FieldValue => (field.type === 'select' ? null : '');
+const emptyValue = (field: FieldConfig): FieldValue =>
+  field.type === 'select' || field.type === 'remote' ? null : '';
 
-const normalize = (field: FieldConfig, value: FieldValue): FieldValue =>
-  typeof value === 'string' && field.type !== 'password' ? value.trim() : value;
+function normalize(field: FieldConfig, value: FieldValue): FieldValue {
+  if (value && typeof value === 'object') return value.value;
+  if (typeof value !== 'string' || field.type === 'password') return value;
+  return field.type === 'decimal' ? withPoint(value.trim()) : value.trim();
+}
+
+/** The value as the server reads it. */
+function outgoing(field: FieldConfig, value: FieldValue): FieldValue {
+  const sent = normalize(field, value);
+  return field.type === 'decimal' && sent !== '' ? Number(sent) : sent;
+}
 
 /** Validators see the value as it will be sent. */
 function validatorFor(field: FieldConfig): ValidatorFn {
@@ -45,7 +57,7 @@ function validatorFor(field: FieldConfig): ValidatorFn {
 
 @Component({
   selector: 'app-dynamic-form',
-  imports: [ReactiveFormsModule, FormField, InputNumber, InputText, Select],
+  imports: [ReactiveFormsModule, FormField, InputNumber, InputText, RemoteSelect, Select],
   templateUrl: './dynamic-form.html',
   styleUrl: './dynamic-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,7 +143,7 @@ export class DynamicForm {
       Object.fromEntries(
         this.config().fields.map((field) => [
           field.key,
-          normalize(field, form.controls[field.key].value),
+          outgoing(field, form.controls[field.key].value),
         ]),
       ),
     );
@@ -142,7 +154,8 @@ export class DynamicForm {
    * even while saving. Handling the key makes every form behave the same.
    */
   protected submitOnEnter(event: Event): void {
-    if (!(event.target instanceof HTMLInputElement)) return;
+    // A handled key already did something else, such as picking an option of an open list.
+    if (event.defaultPrevented || !(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
     this.submit();
   }
@@ -155,6 +168,15 @@ export class DynamicForm {
     const [key, detail] = Object.entries(control.errors)[0];
     if (key === 'server') return detail as string;
     return field.messages?.[key] ?? TEXTS.form.invalidValue;
+  }
+
+  /** Shows a point as soon as a comma is typed, keeping the cursor where it was. */
+  protected showPoint(key: string, input: HTMLInputElement): void {
+    if (!input.value.includes(',')) return;
+    const { selectionStart, selectionEnd } = input;
+    input.value = withPoint(input.value);
+    input.setSelectionRange(selectionStart, selectionEnd);
+    this.form().controls[key].setValue(input.value, { emitModelToViewChange: false });
   }
 
   protected toggle(key: string): void {

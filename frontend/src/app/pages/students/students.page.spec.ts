@@ -74,7 +74,6 @@ describe('students page', () => {
 
     expect(app.page.querySelector('h1')!.textContent).toContain('Estudiantes');
     expect(Array.from(app.page.querySelectorAll('th'), (th) => th.textContent!.trim())).toEqual([
-      'ID',
       'Nombre',
       'Acciones',
     ]);
@@ -237,7 +236,7 @@ describe('students page', () => {
   });
 
   it('searches for the student just created, from the first page', async () => {
-    const app = await visit('/estudiantes?pagina=3&ordenarPor=id&direccion=desc');
+    const app = await visit('/estudiantes?pagina=3&ordenarPor=nombre&direccion=desc');
     await answerStudents(app, { ...pageOf([CARLOS], 21), paginaActual: 3 });
 
     await save(app, await openNew(app), 'maría peña');
@@ -246,7 +245,7 @@ describe('students page', () => {
 
     // The name the server saved, not what was typed.
     expect(list.request.urlWithParams).toBe(
-      `${URL}?pagina=1&tamanioPagina=10&ordenarPor=id&direccion=desc&busqueda=Mar%C3%ADa%20Pe%C3%B1a`,
+      `${URL}?pagina=1&tamanioPagina=10&ordenarPor=nombre&direccion=desc&busqueda=Mar%C3%ADa%20Pe%C3%B1a`,
     );
     answer(app, list, pageOf([MARIA]));
     await app.settle();

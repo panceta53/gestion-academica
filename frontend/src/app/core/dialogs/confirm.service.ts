@@ -15,13 +15,12 @@ export class ConfirmService {
     return this.open;
   }
 
-  delete(name: string, accept: () => void): void {
-    this.ask(
-      TEXTS.confirm.deleteTitle,
-      TEXTS.confirm.deleteQuestion(name),
-      TEXTS.confirm.delete,
-      accept,
-    );
+  delete(
+    name: string,
+    accept: () => void,
+    question: string = TEXTS.confirm.deleteQuestion(name),
+  ): void {
+    this.ask(TEXTS.confirm.deleteTitle, question, TEXTS.confirm.delete, accept);
   }
 
   discard(accept: () => void): void {

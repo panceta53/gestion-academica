@@ -13,6 +13,8 @@ const placeholderPage = () =>
 
 /** Screens already built; the rest still show the placeholder. */
 const builtPages: Partial<Record<string, Route['loadComponent']>> = {
+  [PAGES.grades.path]: () =>
+    import('./pages/grades/grades.page').then((module) => module.GradesPage),
   [PAGES.students.path]: () =>
     import('./pages/students/students.page').then((module) => module.StudentsPage),
   [PAGES.teachers.path]: () =>

@@ -21,6 +21,10 @@ export const TEXTS = {
     showPassword: 'Mostrar contraseña',
     invalidValue: 'El valor no es válido.',
   },
+  options: {
+    show: 'Mostrar opciones',
+    none: 'Sin resultados',
+  },
   table: {
     search: 'Buscar',
     clearFilters: 'Limpiar filtros',
