@@ -27,6 +27,15 @@ export const TEACHER: SessionUser = {
   nombreProfesor: 'Ana Torres',
 };
 
+const EMPTY_SUMMARY = {
+  totalEstudiantes: 0,
+  totalProfesores: 0,
+  totalNotas: 0,
+  promedioGeneral: null,
+  mejores: [],
+  masBajos: [],
+};
+
 export interface AppHarness {
   fixture: ComponentFixture<App>;
   http: HttpTestingController;
@@ -51,8 +60,19 @@ export async function startApp(): Promise<AppHarness> {
   const http = TestBed.inject(HttpTestingController);
   const router = TestBed.inject(Router);
 
+  // Most specs only pass through the dashboard, the landing screen, so its summary is answered
+  // here; a pending request would keep the application from becoming stable. The specs of the
+  // dashboard answer it themselves before settling.
   const settle = async () => {
-    await fixture.whenStable();
+    const stable = fixture.whenStable().then(() => true);
+    const tick = () => new Promise<false>((resolve) => setTimeout(resolve, 5, false));
+    // The request can be sent while waiting: after signing in, the screen loads lazily.
+    do {
+      fixture.detectChanges();
+      for (const request of http.match('/api/panel')) {
+        if (!request.cancelled) request.flush(EMPTY_SUMMARY);
+      }
+    } while (!(await Promise.race([stable, tick()])));
     fixture.detectChanges();
   };
 
@@ -115,6 +135,7 @@ export function typeInto(input: HTMLInputElement, value: string): void {
 export const preloadLazyPages = () =>
   Promise.all([
     import('./app/pages/login/login.page'),
+    import('./app/pages/dashboard/dashboard.page'),
     import('./app/pages/students/students.page'),
     import('./app/pages/teachers/teachers.page'),
     import('./app/pages/grades/grades.page'),

@@ -1,0 +1,52 @@
+<h1>{{ texts.heading }}</h1>
+
+@if (summaryResource.error()) {
+  <div class="state" role="alert">
+    <p>{{ commonTexts.errors.unexpected }}</p>
+    <p-button [label]="commonTexts.retry" (onClick)="summaryResource.reload()" />
+  </div>
+} @else {
+  <div class="cards" [attr.aria-busy]="summaryResource.isLoading()">
+    @for (card of cards; track card.total) {
+      <app-stat-card
+        [label]="card.page.label"
+        [value]="summary()?.[card.total] ?? null"
+        [link]="'/' + card.page.path"
+        [linkText]="texts.view"
+        [linkLabel]="texts.view + ' ' + card.page.label.toLowerCase()"
+      />
+    }
+  </div>
+
+  @if (summary(); as result) {
+    @if (result.promedioGeneral === null) {
+      <p class="state" role="status">{{ texts.noGrades }}</p>
+    } @else {
+      <p class="overall">
+        {{ texts.overallAverage }} <app-grade-tag [value]="result.promedioGeneral" />
+      </p>
+
+      <div class="rankings">
+        @for (ranking of rankings(); track ranking.heading) {
+          <section>
+            <h2>{{ ranking.heading }}</h2>
+            <p-table [value]="ranking.students">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th scope="col">{{ texts.student }}</th>
+                  <th scope="col" class="average">{{ texts.average }}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-student>
+                <tr>
+                  <td>{{ student.nombre }}</td>
+                  <td class="average"><app-grade-tag [value]="student.promedio" /></td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </section>
+        }
+      </div>
+    }
+  }
+}

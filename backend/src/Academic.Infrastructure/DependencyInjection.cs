@@ -1,5 +1,6 @@
 using System.Globalization;
 using Academic.Application.Auth;
+using Academic.Application.Dashboard;
 using Academic.Application.Grades;
 using Academic.Application.Students;
 using Academic.Application.Teachers;
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<ITeacherStore, TeacherStore>();
         services.AddScoped<IGradeStore, GradeStore>();
         services.AddScoped<IUserStore, UserStore>();
+        services.AddScoped<IDashboardStore, DashboardStore>();
 
         return services;
     }
