@@ -57,7 +57,7 @@ const toChoice = (option: SelectOption): Choice => ({ label: option.label, optio
       [ariaLabelledBy]="ariaLabelledBy()"
       [invalid]="invalid()"
       [maxlength]="maxLength"
-      [emptyMessage]="texts.options.none"
+      [emptyMessage]="emptyMessage()"
       [fluid]="true"
       appendTo="body"
       panelStyleClass="remote-select-panel"
@@ -96,6 +96,8 @@ export class RemoteSelect implements ControlValueAccessor {
   readonly ariaLabel = input<string>();
   readonly ariaLabelledBy = input<string>();
   readonly invalid = input(false);
+  /** Said when the server answers no choices. */
+  readonly emptyMessage = input<string>(TEXTS.options.none);
   /** Puts the picked option back when the field is left with something else written in it. */
   readonly keepChoice = input(false);
   /** An option was picked, or the field was emptied. */

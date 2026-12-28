@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using Academic.Application.Auth;
-using Academic.Domain.Users;
 
 namespace Academic.Api.Controllers;
 
@@ -30,7 +29,7 @@ public sealed record SessionUserResponse(
     public static SessionUserResponse From(SessionUser user) => new(
         user.Id,
         user.Email,
-        user.Role == UserRole.Administrator ? "Administrador" : "Profesor",
+        RoleNames.From(user.Role),
         user.TeacherId,
         user.TeacherName);
 }

@@ -23,6 +23,11 @@ export class ConfirmService {
     this.ask(TEXTS.confirm.deleteTitle, question, TEXTS.confirm.delete, accept);
   }
 
+  /** Any other action that is worth asking about. */
+  confirm(title: string, question: string, acceptLabel: string, accept: () => void): void {
+    this.ask(title, question, acceptLabel, accept);
+  }
+
   discard(accept: () => void): void {
     this.ask(
       TEXTS.confirm.discardTitle,

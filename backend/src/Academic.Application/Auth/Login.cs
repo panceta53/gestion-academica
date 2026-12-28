@@ -1,5 +1,6 @@
 using Academic.Application.Common.Handlers;
 using Academic.Application.Common.Results;
+using Academic.Domain.Users;
 using FluentValidation;
 
 namespace Academic.Application.Auth;
@@ -49,7 +50,7 @@ public sealed class LoginHandler(
             return ResultError.TooManyRequests("Demasiados intentos. Espere un minuto e intente de nuevo.");
         }
 
-        var account = await accounts.FindByEmailAsync(command.Email!.Trim().ToLowerInvariant(), cancellationToken);
+        var account = await accounts.FindByEmailAsync(User.NormalizeEmail(command.Email!), cancellationToken);
 
         // Verified before looking at the account, so every rejection costs the same time.
         var matches = hasher.Verify(command.Password!, account?.PasswordHash);

@@ -15,10 +15,11 @@ export interface RecordTexts {
   edit: string;
   created: string;
   updated: string;
-  deleted: string;
+  /** Only of the lists whose records can be deleted. */
+  deleted?: string;
 }
 
-/** A list whose records are written in a dialog and deleted after a confirmation. */
+/** A list whose records are written in a dialog and, where allowed, deleted after a confirmation. */
 @Directive()
 export abstract class RecordPage<T extends TableRow> {
   private readonly http = inject(HttpClient);
@@ -51,7 +52,10 @@ export abstract class RecordPage<T extends TableRow> {
   /** The text that finds a record with the search of the list. */
   protected abstract searchTextOf(record: T): string;
 
-  protected abstract confirmDeletion(record: T, accept: () => void): void;
+  protected confirmDeletion?(record: T, accept: () => void): void;
+
+  /** Called with what the server answers to a create or an edit. */
+  protected saved?(record: T): void;
 
   protected openForm(record?: T): void {
     this.edited.set(record);
@@ -67,8 +71,8 @@ export abstract class RecordPage<T extends TableRow> {
   protected rowAction({ id, row }: TableActionEvent<T>): void {
     if (id === 'edit') {
       this.openForm(row);
-    } else {
-      this.confirmDeletion(row, () => this.delete(row));
+    } else if (id === 'delete') {
+      this.confirmDeletion?.(row, () => this.delete(row));
     }
   }
 
@@ -83,6 +87,7 @@ export abstract class RecordPage<T extends TableRow> {
     request.subscribe({
       next: (saved) => {
         this.closeForm();
+        this.saved?.(saved);
         if (record) {
           this.succeeded(this.texts.updated);
           this.list.reload();
@@ -108,7 +113,7 @@ export abstract class RecordPage<T extends TableRow> {
   private delete({ id }: T): void {
     this.http.delete(`${this.url}/${id}`).subscribe({
       next: () => {
-        this.succeeded(this.texts.deleted);
+        this.succeeded(this.texts.deleted!);
         this.list.reload();
       },
       error: ({ status }: ApiError) => {
@@ -117,7 +122,7 @@ export abstract class RecordPage<T extends TableRow> {
     });
   }
 
-  private succeeded(message: string): void {
+  protected succeeded(message: string): void {
     this.messages.add({ severity: 'success', summary: TEXTS.successTitle, detail: message });
   }
 }

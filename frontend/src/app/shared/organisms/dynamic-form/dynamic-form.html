@@ -1,22 +1,98 @@
 <form [formGroup]="form()" (ngSubmit)="submit()" (keydown.enter)="submitOnEnter($event)" novalidate>
   @for (field of config().fields; track field.key) {
-    @let id = idPrefix + '-' + field.key;
-    @let error = errorFor(field);
-    <app-form-field
-      [fieldId]="id"
-      [labelId]="id + '-label'"
-      [label]="field.label"
-      [required]="!!field.required"
-      [hint]="field.hint"
-      [error]="error"
-    >
-      @switch (field.type) {
-        @case ('password') {
-          <div class="password">
+    @if (shown(field)) {
+      @let id = idPrefix + '-' + field.key;
+      @let error = errorFor(field);
+      <app-form-field
+        [fieldId]="id"
+        [labelId]="id + '-label'"
+        [label]="field.label"
+        [required]="!!field.required"
+        [hint]="field.hint"
+        [error]="error"
+      >
+        @switch (field.type) {
+          @case ('password') {
+            <div class="password">
+              <input
+                pInputText
+                [id]="id"
+                [type]="revealed()[field.key] ? 'text' : 'password'"
+                [formControlName]="field.key"
+                [attr.maxlength]="field.maxLength ?? null"
+                [attr.autocomplete]="field.autocomplete ?? null"
+                [attr.aria-required]="!!field.required"
+                [attr.aria-invalid]="!!error"
+                [attr.aria-describedby]="error ? id + '-error' : null"
+                [invalid]="!!error"
+              />
+              <button
+                type="button"
+                class="reveal"
+                [attr.aria-label]="texts.form.showPassword"
+                [attr.aria-pressed]="!!revealed()[field.key]"
+                (click)="toggle(field.key)"
+              >
+                <i
+                  class="pi"
+                  [class.pi-eye]="!revealed()[field.key]"
+                  [class.pi-eye-slash]="revealed()[field.key]"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+          }
+          @case ('number') {
+            <p-inputnumber
+              [inputId]="id"
+              [formControlName]="field.key"
+              [maxFractionDigits]="2"
+              [invalid]="!!error"
+              [fluid]="true"
+            />
+          }
+          @case ('decimal') {
+            <input
+              pInputText
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="id"
+              [formControlName]="field.key"
+              [attr.aria-required]="!!field.required"
+              [attr.aria-invalid]="!!error"
+              [attr.aria-describedby]="error ? id + '-error' : null"
+              [invalid]="!!error"
+              (input)="showPoint(field.key, $any($event.target))"
+            />
+          }
+          @case ('remote') {
+            <app-remote-select
+              [source]="field.source!"
+              [emptyMessage]="field.emptyMessage ?? texts.options.none"
+              [inputId]="id"
+              [ariaLabelledBy]="id + '-label'"
+              [formControlName]="field.key"
+              [invalid]="!!error"
+            />
+          }
+          @case ('select') {
+            <p-select
+              [inputId]="id"
+              [ariaLabelledBy]="id + '-label'"
+              [formControlName]="field.key"
+              [options]="$any(field.options)"
+              optionLabel="label"
+              optionValue="value"
+              [invalid]="!!error"
+              [fluid]="true"
+            />
+          }
+          @default {
             <input
               pInputText
               [id]="id"
-              [type]="revealed()[field.key] ? 'text' : 'password'"
+              [type]="field.type"
               [formControlName]="field.key"
               [attr.maxlength]="field.maxLength ?? null"
               [attr.autocomplete]="field.autocomplete ?? null"
@@ -25,83 +101,10 @@
               [attr.aria-describedby]="error ? id + '-error' : null"
               [invalid]="!!error"
             />
-            <button
-              type="button"
-              class="reveal"
-              [attr.aria-label]="texts.form.showPassword"
-              [attr.aria-pressed]="!!revealed()[field.key]"
-              (click)="toggle(field.key)"
-            >
-              <i
-                class="pi"
-                [class.pi-eye]="!revealed()[field.key]"
-                [class.pi-eye-slash]="revealed()[field.key]"
-                aria-hidden="true"
-              ></i>
-            </button>
-          </div>
+          }
         }
-        @case ('number') {
-          <p-inputnumber
-            [inputId]="id"
-            [formControlName]="field.key"
-            [maxFractionDigits]="2"
-            [invalid]="!!error"
-            [fluid]="true"
-          />
-        }
-        @case ('decimal') {
-          <input
-            pInputText
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            [id]="id"
-            [formControlName]="field.key"
-            [attr.aria-required]="!!field.required"
-            [attr.aria-invalid]="!!error"
-            [attr.aria-describedby]="error ? id + '-error' : null"
-            [invalid]="!!error"
-            (input)="showPoint(field.key, $any($event.target))"
-          />
-        }
-        @case ('remote') {
-          <app-remote-select
-            [source]="field.source!"
-            [inputId]="id"
-            [ariaLabelledBy]="id + '-label'"
-            [formControlName]="field.key"
-            [invalid]="!!error"
-          />
-        }
-        @case ('select') {
-          <p-select
-            [inputId]="id"
-            [ariaLabelledBy]="id + '-label'"
-            [formControlName]="field.key"
-            [options]="$any(field.options)"
-            optionLabel="label"
-            optionValue="value"
-            [invalid]="!!error"
-            [fluid]="true"
-          />
-        }
-        @default {
-          <input
-            pInputText
-            [id]="id"
-            [type]="field.type"
-            [formControlName]="field.key"
-            [attr.maxlength]="field.maxLength ?? null"
-            [attr.autocomplete]="field.autocomplete ?? null"
-            [attr.aria-required]="!!field.required"
-            [attr.aria-invalid]="!!error"
-            [attr.aria-describedby]="error ? id + '-error' : null"
-            [invalid]="!!error"
-          />
-        }
-      }
-    </app-form-field>
+      </app-form-field>
+    }
   }
   <ng-content />
 </form>

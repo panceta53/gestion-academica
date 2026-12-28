@@ -7,6 +7,10 @@ namespace Academic.Infrastructure.Persistence.Configurations;
 
 internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
+    public const string UniqueEmail = "ux_Usuario_correo";
+    public const string UniqueTeacher = "ux_Usuario_idProfesor";
+    public const string TeacherForeignKey = "fk_Usuario_Profesor";
+
     private const string Administrator = "Administrador";
     private const string Professor = "Profesor";
 
@@ -33,9 +37,9 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasOne<Teacher>().WithMany()
             .HasForeignKey(user => user.TeacherId)
             .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName("fk_Usuario_Profesor");
+            .HasConstraintName(TeacherForeignKey);
 
-        builder.HasIndex(user => user.Email).IsUnique().HasDatabaseName("ux_Usuario_correo");
-        builder.HasIndex(user => user.TeacherId).IsUnique().HasDatabaseName("ux_Usuario_idProfesor");
+        builder.HasIndex(user => user.Email).IsUnique().HasDatabaseName(UniqueEmail);
+        builder.HasIndex(user => user.TeacherId).IsUnique().HasDatabaseName(UniqueTeacher);
     }
 }

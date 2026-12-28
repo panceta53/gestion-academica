@@ -38,8 +38,11 @@ export interface TableColumn<T> {
   sortable?: boolean;
   /** Name of the column in `ordenarPor`, when it differs from the field. */
   sortKey?: string;
-  /** A `grade` is shown as a tag, and beside the title of a card. */
-  type?: 'grade';
+  /**
+   * A `grade` is shown as a tag, and beside the title of a card; a `status` is a boolean shown as
+   * an "Activo" or "Inactivo" tag.
+   */
+  type?: 'grade' | 'status';
 }
 
 /** Two ends typed by hand, each optional and both included. */
@@ -64,13 +67,15 @@ export interface TableFilter {
   hidden?: boolean;
 }
 
-export interface TableAction {
+export interface TableAction<T extends TableRow = TableRow> {
   id: string;
   label: string;
   icon: string;
+  /** Whether a row offers the action; every row does when omitted. */
+  shownFor?(row: T): boolean;
 }
 
-export interface TableConfig<T> {
+export interface TableConfig<T extends TableRow> {
   columns: readonly TableColumn<T>[];
   /** Field that names a row: the card title on small screens. */
   titleKey: keyof T & string;
@@ -79,7 +84,7 @@ export interface TableConfig<T> {
   searchLabel: string;
   emptyMessage: string;
   filters?: readonly TableFilter[];
-  actions?: readonly TableAction[];
+  actions?: readonly TableAction<T>[];
 }
 
 export interface TableActionEvent<T> {

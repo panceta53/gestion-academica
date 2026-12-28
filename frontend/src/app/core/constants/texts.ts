@@ -21,6 +21,7 @@ export const TEXTS = {
     showPassword: 'Mostrar contraseña',
     invalidValue: 'El valor no es válido.',
   },
+  status: { active: 'Activo', inactive: 'Inactivo' },
   options: {
     show: 'Mostrar opciones',
     none: 'Sin resultados',
