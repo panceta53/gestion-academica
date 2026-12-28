@@ -240,6 +240,20 @@ describe('HU-BASE-02 · data table', () => {
     expect(search(app).value).toBe('Peña');
   });
 
+  it('clears the search with a single press of the clear button of the field', async () => {
+    const app = await openWith(1, '/lista?busqueda=Ruiz');
+
+    // What the browser does: it empties the field, then fires `input` and its own `search` event.
+    typeInto(search(app), '');
+    search(app).dispatchEvent(new Event('search', { bubbles: true }));
+    const request = await nextList(app);
+
+    expect(paramsOf(request)).toEqual({ pagina: '1', tamanioPagina: '10' });
+    request.flush(pageOf(1));
+    await app.settle();
+    expect(search(app).value).toBe('');
+  });
+
   it('HU-BASE-02 · E3 shows one expandable card per record at 360 px', async () => {
     screenWidth(360);
 
