@@ -87,6 +87,6 @@ La aplicación permite a un colegio llevar sus estudiantes, profesores y notas. 
 | Asistente | Formulario dividido en pasos con una revisión final. |
 | Acordeón | Vista móvil de la tabla: una tarjeta desplegable por fila. |
 
-## 7. Supuestos abiertos
+## 7. Supuestos aplicados
 
-GAP-01 (escala 0.00 a 5.00), GAP-02 (sin borrado en cascada), GAP-03 (usuarios semilla), GAP-04 (fecha de entrega), GAP-05 (sesión de 60 minutos sin renovación).
+GAP-01 (escala 0.00 a 5.00), GAP-02 (sin borrado en cascada), GAP-03 (usuarios semilla), GAP-05 (sesión de 60 minutos sin renovación).
