@@ -1,8 +1,15 @@
+using Academic.Domain.Common;
+
 namespace Academic.Domain.Teachers;
 
-public sealed class Teacher
+public sealed class Teacher : RegisteredPerson
 {
-    public int Id { get; private set; }
+    private Teacher()
+    {
+    }
 
-    public string Name { get; private set; } = string.Empty;
+    public Teacher(string name)
+        : base(name)
+    {
+    }
 }
