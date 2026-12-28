@@ -2,7 +2,7 @@
   <app-search-input
     [label]="config().searchLabel"
     [value]="query().busqueda"
-    (search)="searched($event)"
+    (searchChange)="searched($event)"
   />
   <app-filter-bar
     [filters]="config().filters ?? []"

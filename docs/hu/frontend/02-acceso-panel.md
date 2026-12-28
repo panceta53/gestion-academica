@@ -103,6 +103,7 @@ Escenario 3: Demasiados intentos
 ### Lógica / Validaciones
 - El cliente no calcula promedios: los recibe del API.
 - Promedios con dos decimales. El color nunca es el único indicador: el valor siempre es visible.
+- El rol Profesor no ve la tarjeta del total de profesores; ve las de estudiantes y notas.
 
 ### Backend / BD
 `GET /api/panel`: 200, 401, 500.
@@ -120,6 +121,7 @@ Escenario 2: Resumen del profesor
   Dado que Ana Torres tiene dos notas, 4.00 y 3.00
   Cuando abre el panel
   Entonces el promedio general es 3.50
+  Y no ve el total de profesores
 
 @RN-07
 Escenario 3: Sin notas

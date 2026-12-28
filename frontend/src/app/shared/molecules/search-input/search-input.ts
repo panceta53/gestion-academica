@@ -40,7 +40,9 @@ const DEBOUNCE_MS = 300;
 export class SearchInput {
   readonly label = input.required<string>();
   readonly value = input('');
-  readonly search = output<string>();
+  // Not `search`: the browser fires a DOM event of that name on a search field, which bubbles to
+  // the host and would reach the same listener with an `Event` instead of the text.
+  readonly searchChange = output<string>();
 
   protected readonly maxLength = SEARCH_MAX_LENGTH;
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
@@ -69,7 +71,7 @@ export class SearchInput {
       const value = text.trim();
       if (value === this.reported) return;
       this.reported = value;
-      this.search.emit(value);
+      this.searchChange.emit(value);
     }, DEBOUNCE_MS);
   }
 }

@@ -147,7 +147,7 @@ Escenario: Demasiados intentos
  +----------------------+---------+    +----------------------+---------+
 ```
 
-Para el rol Profesor, las notas y promedios se calculan solo con sus notas. Sin notas se muestra "Aún no hay notas registradas."
+Para el rol Profesor, las notas y promedios se calculan solo con sus notas y no se muestra la tarjeta de Profesores. Sin notas se muestra "Aún no hay notas registradas."
 
 ## EST-01: Estudiantes
 

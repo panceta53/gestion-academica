@@ -1,3 +1,4 @@
+import { Role } from '../../core/auth/session.models';
 import { PAGES } from '../../core/constants/navigation';
 
 /** `PromedioEstudiante` in CONTRATOS.yaml. */
@@ -30,8 +31,15 @@ export const DASHBOARD_TEXTS = {
   noGrades: 'Aún no hay notas registradas.',
 } as const;
 
-export const STAT_CARDS = [
+export interface StatCardConfig {
+  page: (typeof PAGES)['students' | 'teachers' | 'grades'];
+  total: 'totalEstudiantes' | 'totalProfesores' | 'totalNotas';
+  /** Roles that see the card; every role when omitted. */
+  roles?: readonly Role[];
+}
+
+export const STAT_CARDS: readonly StatCardConfig[] = [
   { page: PAGES.students, total: 'totalEstudiantes' },
-  { page: PAGES.teachers, total: 'totalProfesores' },
+  { page: PAGES.teachers, total: 'totalProfesores', roles: ['Administrador'] },
   { page: PAGES.grades, total: 'totalNotas' },
-] as const;
+];
