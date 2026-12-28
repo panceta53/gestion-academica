@@ -40,8 +40,14 @@ interface Named {
 
 const toOption = ({ id, nombre }: Named): SelectOption => ({ value: id, label: nombre });
 
-/** Choices from a list of records kept by name. Call it from the page's field initialisers. */
-export function injectRemoteSource(url: string): RemoteSource {
+/**
+ * Choices from a list of records kept by name. Call it from the page's field initialisers.
+ * `filters` narrow the list in every request.
+ */
+export function injectRemoteSource(
+  url: string,
+  filters: Record<string, string | boolean> = {},
+): RemoteSource {
   const http = inject(HttpClient);
   const searches = new Subject<string>();
   const scrolls = new Subject<void>();
@@ -60,6 +66,7 @@ export function injectRemoteSource(url: string): RemoteSource {
         http
           .get<PagedResult<Named>>(url, {
             params: {
+              ...filters,
               pagina: page,
               tamanioPagina: OPTIONS_PER_PAGE,
               ...(text ? { busqueda: text } : {}),

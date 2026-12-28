@@ -97,7 +97,9 @@ export class DynamicForm {
   constructor() {
     effect((onCleanup) => {
       const form = this.form();
+      untracked(() => this.applyConditions(form));
       const subscription = form.events.subscribe(() => {
+        this.applyConditions(form);
         this.revision.update((revision) => revision + 1);
         this.changed.set(form.dirty);
       });
@@ -139,14 +141,43 @@ export class DynamicForm {
       form.markAllAsTouched();
       return;
     }
+    const values = form.getRawValue();
     this.submitted.emit(
       Object.fromEntries(
         this.config().fields.map((field) => [
           field.key,
-          outgoing(field, form.controls[field.key].value),
+          field.visibleWhen?.(values) === false ? null : outgoing(field, values[field.key]),
         ]),
       ),
     );
+  }
+
+  /** The names picked in the fields whose value is only an id, for whoever shows what was chosen. */
+  labels(): Record<string, string | undefined> {
+    return Object.fromEntries(
+      Object.entries(this.form().getRawValue()).map(([key, value]) => [
+        key,
+        value && typeof value === 'object' ? value.label : undefined,
+      ]),
+    );
+  }
+
+  protected shown(field: FieldConfig): boolean {
+    this.revision();
+    return field.visibleWhen?.(this.form().getRawValue()) ?? true;
+  }
+
+  /** A disabled control takes no input and is left out of the validity of the form. */
+  private applyConditions(form: FormGroup<Record<string, FormControl<FieldValue>>>): void {
+    const values = form.getRawValue();
+    for (const field of this.config().fields) {
+      const control = form.controls[field.key];
+      const off = !!field.disabled || field.visibleWhen?.(values) === false;
+      if (off === control.disabled) continue;
+      // Silently, since this runs while the form reports an event.
+      if (off) control.disable({ emitEvent: false });
+      else control.enable({ emitEvent: false });
+    }
   }
 
   /**

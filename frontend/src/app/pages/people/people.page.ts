@@ -43,7 +43,7 @@ export abstract class PeoplePage extends RecordPage<Person> {
     return nombre;
   }
 
-  protected confirmDeletion({ nombre }: Person, accept: () => void): void {
+  protected override confirmDeletion({ nombre }: Person, accept: () => void): void {
     this.confirmation.delete(nombre, accept);
   }
 }

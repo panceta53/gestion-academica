@@ -1,0 +1,52 @@
+<header>
+  <h1>{{ heading }}</h1>
+  <p-button icon="pi pi-plus" [label]="texts.create" (onClick)="openForm()" />
+</header>
+
+<app-data-table
+  [config]="tableConfig"
+  [page]="list.page()"
+  [query]="list.query()"
+  [loading]="list.loading()"
+  [error]="list.failed()"
+  [errorMessage]="list.errorMessage()"
+  (queryChange)="list.setQuery($event)"
+  (retry)="list.reload()"
+  (action)="rowAction($event)"
+/>
+
+<app-form-dialog
+  #creation
+  [title]="texts.create"
+  [visible]="formOpen() && !edited()"
+  [saving]="saving()"
+  [dirty]="wizard.dirty()"
+  [showFooter]="false"
+  (cancel)="closeForm()"
+>
+  <app-step-wizard
+    #wizard
+    [steps]="steps"
+    [saving]="saving()"
+    [serverErrors]="serverErrors()"
+    (finish)="save($event)"
+    (cancel)="creation.requestClose()"
+  />
+</app-form-dialog>
+
+<app-form-dialog
+  [title]="texts.edit"
+  [visible]="formOpen() && !!edited()"
+  [saving]="saving()"
+  [dirty]="form.dirty()"
+  (confirm)="form.submit()"
+  (cancel)="closeForm()"
+>
+  <app-dynamic-form
+    #form
+    [config]="editForm()"
+    [value]="formValue()"
+    [serverErrors]="serverErrors()"
+    (submitted)="save($event)"
+  />
+</app-form-dialog>

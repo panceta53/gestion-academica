@@ -118,6 +118,7 @@ export const preloadLazyPages = () =>
     import('./app/pages/students/students.page'),
     import('./app/pages/teachers/teachers.page'),
     import('./app/pages/grades/grades.page'),
+    import('./app/pages/users/users.page'),
     import('./app/layout/shell-layout'),
   ]);
 

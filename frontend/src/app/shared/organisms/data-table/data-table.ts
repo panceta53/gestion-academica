@@ -22,6 +22,7 @@ import { TEXTS } from '../../../core/constants/texts';
 import {
   PAGE_SIZES,
   PagedResult,
+  TableAction,
   TableActionEvent,
   TableColumn,
   TableConfig,
@@ -29,6 +30,7 @@ import {
   TableRow,
 } from '../../../core/table/table.models';
 import { GradeTag } from '../../atoms/grade-tag/grade-tag';
+import { StatusTag } from '../../atoms/status-tag/status-tag';
 import { FilterBar } from '../../molecules/filter-bar/filter-bar';
 import { SearchInput } from '../../molecules/search-input/search-input';
 
@@ -50,6 +52,7 @@ const RECORD = 'tbody tr, p-accordion-panel';
     Paginator,
     PrimeTemplate,
     SearchInput,
+    StatusTag,
     TableModule,
   ],
   templateUrl: './data-table.html',
@@ -137,6 +140,14 @@ export class DataTable<T extends TableRow> {
     } else if (active === document.body) {
       element.focus();
     }
+  }
+
+  protected actionsFor(row: T): TableAction<T>[] {
+    return (this.config().actions ?? []).filter((action) => action.shownFor?.(row) ?? true);
+  }
+
+  protected active(row: T, column: TableColumn<T>): boolean {
+    return !!row[column.key];
   }
 
   protected cell(row: T, column: TableColumn<T>): string {

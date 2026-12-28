@@ -9,6 +9,7 @@ import {
   TableConfig,
   TableFilter,
   TableQuery,
+  TableRow,
 } from './table.models';
 
 const DEFAULT_PAGE_SIZE = PAGE_SIZES[0];
@@ -38,7 +39,10 @@ function readFilters(params: Params, filters: readonly TableFilter[]): Record<st
 }
 
 /** Reads the query from the URL. Anything invalid falls back to its default. */
-export function parseTableQuery<T>(params: Params, config: TableConfig<T>): TableQuery {
+export function parseTableQuery<T extends TableRow>(
+  params: Params,
+  config: TableConfig<T>,
+): TableQuery {
   const pagina = Number(params['pagina']);
   const tamanioPagina = Number(params['tamanioPagina']);
   const ordenarPor = single(params['ordenarPor']);

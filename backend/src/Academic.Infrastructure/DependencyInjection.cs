@@ -3,6 +3,7 @@ using Academic.Application.Auth;
 using Academic.Application.Grades;
 using Academic.Application.Students;
 using Academic.Application.Teachers;
+using Academic.Application.Users;
 using Academic.Infrastructure.Persistence;
 using Academic.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IStudentStore, StudentStore>();
         services.AddScoped<ITeacherStore, TeacherStore>();
         services.AddScoped<IGradeStore, GradeStore>();
+        services.AddScoped<IUserStore, UserStore>();
 
         return services;
     }

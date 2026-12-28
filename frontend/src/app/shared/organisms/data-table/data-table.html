@@ -46,10 +46,16 @@
               <dl>
                 @for (column of details(); track column.key) {
                   <dt>{{ column.header }}</dt>
-                  <dd>{{ cell(row, column) }}</dd>
+                  <dd>
+                    @if (column.type === 'status') {
+                      <app-status-tag [active]="active(row, column)" />
+                    } @else {
+                      {{ cell(row, column) }}
+                    }
+                  </dd>
                 }
               </dl>
-              @for (item of config().actions; track item.id) {
+              @for (item of actionsFor(row); track $index) {
                 <p-button
                   styleClass="card-action"
                   [fluid]="true"
@@ -96,6 +102,8 @@
               <td class="value">
                 @if (column.type === 'grade') {
                   <app-grade-tag [value]="grade(row, column)" />
+                } @else if (column.type === 'status') {
+                  <app-status-tag [active]="active(row, column)" />
                 } @else {
                   {{ cell(row, column) }}
                 }
@@ -103,7 +111,7 @@
             }
             @if (config().actions?.length) {
               <td class="actions">
-                @for (item of config().actions; track item.id) {
+                @for (item of actionsFor(row); track $index) {
                   <p-button
                     severity="secondary"
                     [text]="true"

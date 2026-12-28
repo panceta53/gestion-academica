@@ -78,7 +78,7 @@ export class GradesPage extends RecordPage<Grade> {
     return nombre;
   }
 
-  protected confirmDeletion(grade: Grade, accept: () => void): void {
+  protected override confirmDeletion(grade: Grade, accept: () => void): void {
     this.confirmation.delete(grade.nombre, accept, deleteGradeQuestion(grade));
   }
 

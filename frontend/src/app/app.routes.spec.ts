@@ -5,10 +5,14 @@ import { TestBed } from '@angular/core/testing';
 
 import { ADMIN, AppHarness, preloadLazyPages, startApp, TEACHER } from '../testing';
 import { SessionService } from './core/auth/session.service';
+import { answerList, pageOf } from './pages/people/people.testing';
 
 const EXPIRED_MESSAGE = 'Su sesión expiró. Ingrese nuevamente.';
 
 const UNEXPECTED_MESSAGE = 'No fue posible completar la operación. Intente de nuevo.';
+
+/** The users screen asks for its list as soon as it opens. */
+const answerUsers = (app: AppHarness) => answerList(app, '/api/usuarios', pageOf([]));
 
 async function failSessionQuery(app: AppHarness, url: string, status: number) {
   const navigation = app.router.navigateByUrl(url);
@@ -60,7 +64,10 @@ describe('HU-BASE-01 · navigation and session', () => {
   it('lets an administrator open /usuarios and lists it in the menu', async () => {
     const app = await startApp();
 
-    await app.open('/usuarios', ADMIN);
+    const navigation = app.router.navigateByUrl('/usuarios');
+    (await app.nextRequest('/api/auth/me')).flush(ADMIN);
+    await navigation;
+    await answerUsers(app);
 
     expect(app.router.url).toBe('/usuarios');
     expect(menuLabels(app.page)).toContain('Usuarios');
@@ -114,7 +121,8 @@ describe('HU-BASE-01 · navigation and session', () => {
     const app = await startApp();
     await app.open('/panel', ADMIN);
 
-    await app.open('/usuarios');
+    await app.router.navigateByUrl('/usuarios');
+    await answerUsers(app);
 
     expect(app.router.url).toBe('/usuarios');
     app.http.expectNone('/api/auth/me');
@@ -153,7 +161,7 @@ describe('HU-BASE-01 · navigation and session', () => {
 
     retryButton(app.page).click();
     (await app.nextRequest('/api/auth/me')).flush(ADMIN);
-    await app.settle();
+    await answerUsers(app);
     expect(app.router.url).toBe('/usuarios');
   });
 
@@ -166,7 +174,7 @@ describe('HU-BASE-01 · navigation and session', () => {
     await app.settle();
     retryButton(app.page).click();
     (await app.nextRequest('/api/auth/me')).flush(ADMIN);
-    await app.settle();
+    await answerUsers(app);
 
     expect(app.router.url).toBe('/usuarios');
   });
@@ -209,7 +217,7 @@ describe('HU-BASE-01 · navigation and session', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
     app.page.querySelector<HTMLAnchorElement>('nav a[href="/usuarios"]')!.click();
-    await app.settle();
+    await answerUsers(app);
     expect(app.router.url).toBe('/usuarios');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
@@ -223,7 +231,7 @@ describe('HU-BASE-01 · navigation and session', () => {
     link.focus();
 
     link.click();
-    await app.settle();
+    await answerUsers(app);
 
     expect(document.activeElement).toBe(app.page.querySelector('#content'));
   });

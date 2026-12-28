@@ -28,7 +28,11 @@ export interface WizardStep {
   form: FormConfig;
 }
 
-function display(field: FieldConfig, values: FormValue): string {
+type Labels = Record<string, string | undefined>;
+
+function display(field: FieldConfig, values: FormValue, labels: Labels): string {
+  const picked = labels[field.key];
+  if (picked !== undefined) return picked;
   const value = values[field.key];
   const option = field.options?.find((candidate) => candidate.value === value);
   return String(option?.label ?? (value === null || value === '' ? TEXTS.form.emptyValue : value));
@@ -54,6 +58,7 @@ export class StepWizard implements FormContext {
   protected readonly active = signal(0);
   protected readonly reviewing = computed(() => this.active() === this.steps().length);
   private readonly values = signal<FormValue>({});
+  private readonly labels = signal<Labels>({});
   private readonly forms = viewChildren(DynamicForm);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -66,8 +71,11 @@ export class StepWizard implements FormContext {
   protected readonly summary = computed(() =>
     this.steps()
       .flatMap((step) => step.form.fields)
-      .filter((field) => field.type !== 'password')
-      .map((field) => ({ label: field.label, value: display(field, this.values()) })),
+      .filter((field) => field.type !== 'password' && (field.visibleWhen?.(this.values()) ?? true))
+      .map((field) => ({
+        label: field.label,
+        value: display(field, this.values(), this.labels()),
+      })),
   );
 
   constructor() {
@@ -82,6 +90,7 @@ export class StepWizard implements FormContext {
       if (!this.visible()) return;
       this.active.set(0);
       this.values.set({});
+      this.labels.set({});
     });
   }
 
@@ -91,6 +100,8 @@ export class StepWizard implements FormContext {
 
   protected completed(value: FormValue): void {
     this.values.update((values) => ({ ...values, ...value }));
+    const picked = this.forms()[this.active()].labels();
+    this.labels.update((labels) => ({ ...labels, ...picked }));
     this.moveTo(this.active() + 1);
   }
 
