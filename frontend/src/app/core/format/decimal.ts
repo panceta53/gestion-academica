@@ -14,5 +14,4 @@ export function readBound(text: string, highest: number): string | null {
   return DECIMAL.test(typed) && Number(typed) <= highest ? String(Number(typed)) : null;
 }
 
-export const isReversed = (from: string, to: string) =>
-  !!from && !!to && Number(from) > Number(to);
+export const isReversed = (from: string, to: string) => !!from && !!to && Number(from) > Number(to);

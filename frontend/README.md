@@ -9,9 +9,9 @@ Aplicación Angular 21 con PrimeNG 21.
 
 ## Comandos
 
-| Comando | Uso |
-|---|---|
-| `npm ci` | Instalar las dependencias. |
-| `npm start` | Servir en `http://localhost:4200` con proxy de `/api` hacia el API. |
-| `npm test -- --watch=false` | Ejecutar las pruebas. |
-| `npm run build` | Generar la versión de producción en `dist/`. |
+| Comando                     | Uso                                                                 |
+| --------------------------- | ------------------------------------------------------------------- |
+| `npm ci`                    | Instalar las dependencias.                                          |
+| `npm start`                 | Servir en `http://localhost:4200` con proxy de `/api` hacia el API. |
+| `npm test -- --watch=false` | Ejecutar las pruebas.                                               |
+| `npm run build`             | Generar la versión de producción en `dist/`.                        |

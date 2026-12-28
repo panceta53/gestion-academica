@@ -5,7 +5,7 @@
 | Versión | 1.0 |
 | Fecha | 2026-12-27 |
 | Derivado de | CONTEXT.MD v0.5 · HU de frontend v1.1 · CONTRATOS.yaml v0.3 |
-| Estado | Borrador IA (pendiente de revisión) |
+| Estado | Aprobado |
 
 ## 1. Trazabilidad
 
