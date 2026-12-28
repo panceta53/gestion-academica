@@ -116,5 +116,6 @@ export const preloadLazyPages = () =>
   Promise.all([
     import('./app/pages/login/login.page'),
     import('./app/pages/students/students.page'),
+    import('./app/pages/teachers/teachers.page'),
     import('./app/layout/shell-layout'),
   ]);

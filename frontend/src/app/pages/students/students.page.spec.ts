@@ -1,4 +1,4 @@
-import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -6,11 +6,31 @@ import {
   AppHarness,
   buttonNamed,
   preloadLazyPages,
-  startApp,
   TEACHER,
   typeInto,
 } from '../../../testing';
 import { SessionUser } from '../../core/auth/session.models';
+import {
+  alerts,
+  answer,
+  answerList,
+  confirmDeletion,
+  confirmation,
+  dialog,
+  dialogTitle,
+  nameField,
+  nextList,
+  noWrites,
+  openEdit,
+  pageOf,
+  rowButton,
+  rows,
+  save,
+  searchBox,
+  text,
+  visit,
+  write,
+} from '../people/people.testing';
 
 const URL = '/api/estudiantes';
 const NAME_MESSAGE = 'El nombre debe tener entre 3 y 100 caracteres.';
@@ -18,110 +38,22 @@ const UNEXPECTED_MESSAGE = 'No fue posible completar la operación. Intente de n
 const CARLOS = { id: 1, nombre: 'Carlos Ruiz' };
 const MARIA = { id: 2, nombre: 'María Peña' };
 
-function pageOf(items: { id: number; nombre: string }[], total = items.length) {
-  return {
-    items,
-    paginaActual: 1,
-    tamanioPagina: 10,
-    totalRegistros: total,
-    totalPaginas: Math.ceil(total / 10),
-  };
-}
-
-const nextList = (app: AppHarness) =>
-  vi.waitFor(
-    () => {
-      app.fixture.detectChanges();
-      return app.http.expectOne((request) => request.url === URL && request.method === 'GET');
-    },
-    { timeout: 1000 },
-  );
-
-const write = (app: AppHarness, method: string, url: string) =>
-  vi.waitFor(() => app.http.expectOne({ method, url }), { timeout: 500 });
-
-const noWrites = (app: AppHarness) => app.http.expectNone((request) => request.method !== 'GET');
-
-// `settle` waits for the pending requests, so it is only used once every one is answered.
-function answer(app: AppHarness, request: TestRequest, body: unknown, status = 200) {
-  request.flush(body as object, { status, statusText: String(status) });
-  app.fixture.detectChanges();
-}
-
-/** Like `app.open`, without waiting for the list the page asks for. */
-async function visit(url: string, user: SessionUser = ADMIN) {
-  const app = await startApp();
-  const navigation = app.router.navigateByUrl(url);
-  (await app.nextRequest('/api/auth/me')).flush(user);
-  await navigation;
-  return app;
-}
-
-async function answerList(app: AppHarness, body: unknown, status = 200) {
-  answer(app, await nextList(app), body, status);
-  await app.settle();
-}
+const nextStudents = (app: AppHarness) => nextList(app, URL);
+const answerStudents = (app: AppHarness, body: unknown, status?: number) =>
+  answerList(app, URL, body, status);
 
 async function openStudents(items = [CARLOS, MARIA], user: SessionUser = ADMIN) {
   const app = await visit('/estudiantes', user);
-  await answerList(app, pageOf(items));
+  await answerStudents(app, pageOf(items));
   return app;
 }
 
 const reloadWith = (app: AppHarness, items: { id: number; nombre: string }[]) =>
-  answerList(app, pageOf(items));
-
-const text = (app: AppHarness) => app.page.textContent!.replace(/\s+/g, ' ');
-const rows = (app: AppHarness) =>
-  Array.from(app.page.querySelectorAll('tbody tr'), (row) =>
-    row.querySelectorAll('td')[1].textContent!.trim(),
-  );
-const dialog = (app: AppHarness) => app.page.querySelector<HTMLElement>('.form-dialog');
-const dialogTitle = (app: AppHarness) => dialog(app)!.querySelector('h2')!.textContent!.trim();
-const rowButton = (app: AppHarness, label: string) =>
-  app.page.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
-/** PrimeNG appends the confirm dialog to the body. */
-const confirmation = () => document.querySelector<HTMLElement>('.p-confirmdialog')!;
-/** The toast is appended inside the application. */
-const alerts = (app: AppHarness, severity: 'success' | 'error') =>
-  Array.from(app.page.querySelectorAll(`.p-toast-message-${severity} .p-toast-detail`), (alert) =>
-    alert.textContent!.trim(),
-  );
-
-const searchBox = (app: AppHarness) =>
-  app.page.querySelector<HTMLInputElement>('input[type="search"]')!;
-
-async function nameField(app: AppHarness) {
-  await app.settle();
-  return vi.waitFor(() => {
-    app.fixture.detectChanges();
-    const input = app.page.querySelector<HTMLInputElement>('.form-dialog input');
-    expect(input).not.toBeNull();
-    return input!;
-  });
-}
+  answerStudents(app, pageOf(items));
 
 async function openNew(app: AppHarness) {
   buttonNamed(app.page, 'Nuevo estudiante').click();
   return nameField(app);
-}
-
-async function openEdit(app: AppHarness, name: string) {
-  rowButton(app, `Editar ${name}`).click();
-  return nameField(app);
-}
-
-async function save(app: AppHarness, input: HTMLInputElement, name: string) {
-  typeInto(input, name);
-  buttonNamed(dialog(app)!, 'Guardar').click();
-  app.fixture.detectChanges();
-}
-
-async function confirmDeletion(app: AppHarness, name: string) {
-  rowButton(app, `Eliminar ${name}`).click();
-  await app.settle();
-  buttonNamed(confirmation(), 'Eliminar').click();
-  app.fixture.detectChanges();
 }
 
 describe('students page', () => {
@@ -130,7 +62,7 @@ describe('students page', () => {
 
   it('HU-EST-01 · E1 shows the first page of ten with its report', async () => {
     const app = await visit('/estudiantes');
-    const request = await nextList(app);
+    const request = await nextStudents(app);
     expect(request.request.urlWithParams).toBe(`${URL}?pagina=1&tamanioPagina=10`);
     const ten = Array.from({ length: 10 }, (_, index) => ({
       id: index + 1,
@@ -164,7 +96,7 @@ describe('students page', () => {
     const app = await openStudents();
 
     typeInto(app.page.querySelector<HTMLInputElement>('input[type="search"]')!, 'Zzz');
-    const request = await nextList(app);
+    const request = await nextStudents(app);
     expect(request.request.params.get('busqueda')).toBe('Zzz');
     answer(app, request, pageOf([]));
     await app.settle();
@@ -180,11 +112,11 @@ describe('students page', () => {
 
   it('asks for the same page again after a server error', async () => {
     const app = await visit('/estudiantes?pagina=2');
-    await answerList(app, null, 500);
+    await answerStudents(app, null, 500);
     expect(text(app)).toContain(UNEXPECTED_MESSAGE);
 
     buttonNamed(app.page, 'Reintentar').click();
-    const again = await nextList(app);
+    const again = await nextStudents(app);
 
     expect(again.request.params.get('pagina')).toBe('2');
     answer(app, again, { ...pageOf([CARLOS], 11), paginaActual: 2 });
@@ -306,11 +238,11 @@ describe('students page', () => {
 
   it('searches for the student just created, from the first page', async () => {
     const app = await visit('/estudiantes?pagina=3&ordenarPor=id&direccion=desc');
-    await answerList(app, { ...pageOf([CARLOS], 21), paginaActual: 3 });
+    await answerStudents(app, { ...pageOf([CARLOS], 21), paginaActual: 3 });
 
     await save(app, await openNew(app), 'maría peña');
     answer(app, await write(app, 'POST', URL), MARIA, 201);
-    const list = await nextList(app);
+    const list = await nextStudents(app);
 
     // The name the server saved, not what was typed.
     expect(list.request.urlWithParams).toBe(
@@ -323,11 +255,11 @@ describe('students page', () => {
 
   it('asks again when the table already searches for the new name', async () => {
     const app = await visit('/estudiantes?busqueda=Mar%C3%ADa%20Pe%C3%B1a');
-    await answerList(app, pageOf([MARIA]));
+    await answerStudents(app, pageOf([MARIA]));
 
     await save(app, await openNew(app), 'María Peña');
     answer(app, await write(app, 'POST', URL), { id: 3, nombre: 'María Peña' }, 201);
-    const list = await nextList(app);
+    const list = await nextStudents(app);
 
     expect(list.request.params.get('busqueda')).toBe('María Peña');
     expect(list.request.params.get('pagina')).toBe('1');

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Academic.Application.Auth;
 using Academic.Application.Students;
+using Academic.Application.Teachers;
 using Academic.Infrastructure.Persistence;
 using Academic.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,7 @@ public static class DependencyInjection
         services.AddSingleton<ILoginAttemptLimiter, LoginAttemptLimiter>();
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<ITeacherStore, TeacherStore>();
 
         return services;
     }

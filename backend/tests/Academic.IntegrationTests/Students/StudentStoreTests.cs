@@ -1,4 +1,5 @@
 using Academic.Application.Common.Paging;
+using Academic.Application.Common.People;
 using Academic.Application.Students;
 using Academic.Domain.Students;
 using Academic.IntegrationTests.Auth;

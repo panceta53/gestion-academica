@@ -15,6 +15,8 @@ const placeholderPage = () =>
 const builtPages: Partial<Record<string, Route['loadComponent']>> = {
   [PAGES.students.path]: () =>
     import('./pages/students/students.page').then((module) => module.StudentsPage),
+  [PAGES.teachers.path]: () =>
+    import('./pages/teachers/teachers.page').then((module) => module.TeachersPage),
 };
 
 const page = ({ path, label, roles }: MenuItem): Route => ({

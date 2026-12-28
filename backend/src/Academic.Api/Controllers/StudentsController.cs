@@ -1,4 +1,3 @@
-using Academic.Api.Errors;
 using Academic.Application.Common.Handlers;
 using Academic.Application.Common.Paging;
 using Academic.Application.Common.People;
@@ -11,11 +10,8 @@ namespace Academic.Api.Controllers;
 
 [ApiController]
 [Route("api/estudiantes")]
-public sealed class StudentsController : ControllerBase
+public sealed class StudentsController : PeopleController
 {
-    // Ample for a name of 100 characters, even with every one escaped.
-    private const int MaxBodySize = 4 * 1024;
-
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery] ListParameters parameters,
@@ -30,9 +26,7 @@ public sealed class StudentsController : ControllerBase
                 parameters.Direction),
             cancellationToken);
 
-        return result.IsSuccess
-            ? Ok(PageResponse.From(result.Value, PersonResponse.From))
-            : result.ToActionResult(this);
+        return PageOfPeople(result);
     }
 
     [HttpGet("{id:int}")]
@@ -43,7 +37,7 @@ public sealed class StudentsController : ControllerBase
     {
         var result = await handler.HandleAsync(new GetStudentQuery(id), cancellationToken);
 
-        return result.IsSuccess ? Ok(PersonResponse.From(result.Value)) : result.ToActionResult(this);
+        return OnePerson(result);
     }
 
     [HttpPost]
@@ -56,9 +50,7 @@ public sealed class StudentsController : ControllerBase
     {
         var result = await handler.HandleAsync(new CreateStudentCommand(request.Name), cancellationToken);
 
-        return result.IsSuccess
-            ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, PersonResponse.From(result.Value))
-            : result.ToActionResult(this);
+        return CreatedPerson(result);
     }
 
     [HttpPut("{id:int}")]
@@ -72,7 +64,7 @@ public sealed class StudentsController : ControllerBase
     {
         var result = await handler.HandleAsync(new UpdateStudentCommand(id, request.Name), cancellationToken);
 
-        return result.IsSuccess ? Ok(PersonResponse.From(result.Value)) : result.ToActionResult(this);
+        return OnePerson(result);
     }
 
     [HttpDelete("{id:int}")]
@@ -84,6 +76,6 @@ public sealed class StudentsController : ControllerBase
     {
         var result = await handler.HandleAsync(new DeleteStudentCommand(id), cancellationToken);
 
-        return result.IsSuccess ? NoContent() : result.ToActionResult(this);
+        return Deleted(result);
     }
 }
