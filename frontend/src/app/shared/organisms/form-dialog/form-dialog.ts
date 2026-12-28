@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -41,8 +42,19 @@ export class FormDialog implements FormContext {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly confirmation = inject(ConfirmService);
   private origin: HTMLElement | null = null;
+  private fromClosedList = false;
 
   constructor() {
+    // PrimeNG marks Escape as handled even with its list closed. Whether there was a list to close
+    // has to be read before the control gets the key, hence the capture phase.
+    const readList = ({ key, target }: KeyboardEvent) => {
+      if (key !== 'Escape') return;
+      this.fromClosedList =
+        target instanceof Element && target.matches('[role="combobox"][aria-expanded="false"]');
+    };
+    document.addEventListener('keydown', readList, true);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('keydown', readList, true));
+
     effect(() => {
       if (this.visible()) {
         this.origin = document.activeElement as HTMLElement | null;
@@ -65,7 +77,8 @@ export class FormDialog implements FormContext {
 
   protected onEscape(event: Event): void {
     // Whatever is on top of the form, such as a confirmation or a dropdown, takes the key first.
-    if (!this.visible() || event.defaultPrevented || this.confirmation.pending) return;
+    const taken = event.defaultPrevented && !this.fromClosedList;
+    if (!this.visible() || taken || this.confirmation.pending) return;
     event.preventDefault();
     this.requestClose();
   }

@@ -69,7 +69,7 @@ describe('HU-BASE-01 · navigation and session', () => {
 
   it('HU-BASE-01 · E3 reports the expired session on the sign-in screen', async () => {
     const app = await startApp();
-    await app.open('/notas', TEACHER);
+    await app.open('/panel', TEACHER);
 
     TestBed.inject(HttpClient)
       .get('/api/notas')
@@ -84,7 +84,7 @@ describe('HU-BASE-01 · navigation and session', () => {
 
   it('shows a single notice and redirects once when several requests get 401', async () => {
     const app = await startApp();
-    await app.open('/notas', TEACHER);
+    await app.open('/panel', TEACHER);
     const redirect = vi.spyOn(app.router, 'navigateByUrl');
 
     const client = TestBed.inject(HttpClient);
@@ -112,11 +112,11 @@ describe('HU-BASE-01 · navigation and session', () => {
 
   it('asks the server for the session only once while it is in memory', async () => {
     const app = await startApp();
-    await app.open('/panel', TEACHER);
+    await app.open('/panel', ADMIN);
 
-    await app.open('/notas');
+    await app.open('/usuarios');
 
-    expect(app.router.url).toBe('/notas');
+    expect(app.router.url).toBe('/usuarios');
     app.http.expectNone('/api/auth/me');
   });
 
@@ -144,7 +144,7 @@ describe('HU-BASE-01 · navigation and session', () => {
   ])('offers a retry instead of the sign-in screen after %s', async (_, status) => {
     const app = await startApp();
 
-    await failSessionQuery(app, '/notas', status);
+    await failSessionQuery(app, '/usuarios', status);
 
     expect(app.router.url).not.toContain('/iniciar-sesion');
     expect(app.page.textContent).toContain('No fue posible verificar su sesión.');
@@ -154,12 +154,12 @@ describe('HU-BASE-01 · navigation and session', () => {
     retryButton(app.page).click();
     (await app.nextRequest('/api/auth/me')).flush(ADMIN);
     await app.settle();
-    expect(app.router.url).toBe('/notas');
+    expect(app.router.url).toBe('/usuarios');
   });
 
   it('keeps the retry screen when the retry fails too', async () => {
     const app = await startApp();
-    await failSessionQuery(app, '/notas', 500);
+    await failSessionQuery(app, '/usuarios', 500);
 
     retryButton(app.page).click();
     (await app.nextRequest('/api/auth/me')).flush(null, { status: 500, statusText: 'Error' });
@@ -168,19 +168,19 @@ describe('HU-BASE-01 · navigation and session', () => {
     (await app.nextRequest('/api/auth/me')).flush(ADMIN);
     await app.settle();
 
-    expect(app.router.url).toBe('/notas');
+    expect(app.router.url).toBe('/usuarios');
   });
 
   it('keeps the requested URL in the address bar when the first load fails', async () => {
     const app = await startApp();
     const location = TestBed.inject(Location);
-    location.go('/notas');
+    location.go('/usuarios');
 
     app.router.initialNavigation();
     (await app.nextRequest('/api/auth/me')).flush(null, { status: 500, statusText: 'Error' });
     await app.settle();
 
-    expect(location.path()).toBe('/notas');
+    expect(location.path()).toBe('/usuarios');
     expect(retryButton(app.page)).toBeDefined();
   });
 
@@ -208,9 +208,9 @@ describe('HU-BASE-01 · navigation and session', () => {
     await app.settle();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
-    app.page.querySelector<HTMLAnchorElement>('nav a[href="/notas"]')!.click();
+    app.page.querySelector<HTMLAnchorElement>('nav a[href="/usuarios"]')!.click();
     await app.settle();
-    expect(app.router.url).toBe('/notas');
+    expect(app.router.url).toBe('/usuarios');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -219,7 +219,7 @@ describe('HU-BASE-01 · navigation and session', () => {
     await app.open('/panel', ADMIN);
     app.page.querySelector<HTMLButtonElement>('button[aria-controls="app-menu"]')!.click();
     await app.settle();
-    const link = app.page.querySelector<HTMLAnchorElement>('nav a[href="/notas"]')!;
+    const link = app.page.querySelector<HTMLAnchorElement>('nav a[href="/usuarios"]')!;
     link.focus();
 
     link.click();
@@ -234,7 +234,7 @@ describe('HU-BASE-01 · navigation and session', () => {
     const toggle = app.page.querySelector<HTMLButtonElement>('button[aria-controls="app-menu"]')!;
     toggle.click();
     await app.settle();
-    const link = app.page.querySelector<HTMLAnchorElement>('nav a[href="/notas"]')!;
+    const link = app.page.querySelector<HTMLAnchorElement>('nav a[href="/usuarios"]')!;
     link.focus();
 
     pressEscape(link);
@@ -247,7 +247,7 @@ describe('HU-BASE-01 · navigation and session', () => {
   it('leaves focus alone on Escape while the menu is closed', async () => {
     const app = await startApp();
     await app.open('/panel', ADMIN);
-    const link = app.page.querySelector<HTMLAnchorElement>('nav a[href="/notas"]')!;
+    const link = app.page.querySelector<HTMLAnchorElement>('nav a[href="/usuarios"]')!;
     link.focus();
 
     pressEscape(link);

@@ -29,7 +29,7 @@ internal abstract class ListQueryValidator<TQuery> : AbstractValidator<TQuery>
 
         RuleFor(query => query.SortBy)
             .Must(field => field is null || sortableFields.Contains(field))
-            .WithMessage($"Solo se puede ordenar por {string.Join(" o ", sortableFields)}.")
+            .WithMessage($"Solo se puede ordenar por {Options(sortableFields)}.")
             .OverridePropertyName("ordenarPor");
 
         RuleFor(query => query.Direction)
@@ -37,4 +37,8 @@ internal abstract class ListQueryValidator<TQuery> : AbstractValidator<TQuery>
             .WithMessage("La dirección debe ser asc o desc.")
             .OverridePropertyName("direccion");
     }
+
+    // "a, b o c".
+    private static string Options(string[] fields) =>
+        fields.Length < 2 ? string.Concat(fields) : $"{string.Join(", ", fields[..^1])} o {fields[^1]}";
 }

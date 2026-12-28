@@ -3,6 +3,9 @@ import { computed, effect, inject, linkedSignal, untracked } from '@angular/core
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 
+import { TEXTS } from '../constants/texts';
+import { ApiError } from '../http/api-error';
+
 import { PagedResult, TableConfig, TableQuery, TableRow } from './table.models';
 import { parseTableQuery, toApiParams, toUrlParams } from './table-query';
 
@@ -61,9 +64,18 @@ export function injectPagedList<T extends TableRow>(url: string, config: TableCo
     });
   });
 
-  /** Searches from the first page, so that a record the user has just written is on screen. */
-  const show = (busqueda: string) => {
-    const next = { ...query(), busqueda, filtros: {}, pagina: 1 };
+  /**
+   * Searches from the first page, so that a record the user has just written is on screen.
+   * `defaultOrder` also drops the sort, for lists where many records match the same search.
+   */
+  const show = (busqueda: string, { defaultOrder = false } = {}) => {
+    const next = {
+      ...query(),
+      ...(defaultOrder ? { ordenarPor: null, direccion: null } : {}),
+      busqueda,
+      filtros: {},
+      pagina: 1,
+    };
     // Navigating to the current query changes nothing, and the list still has to be read again.
     if (serialize(toApiParams(next)) === serialize(toApiParams(query()))) resource.reload();
     else setQuery(next);
@@ -74,6 +86,12 @@ export function injectPagedList<T extends TableRow>(url: string, config: TableCo
     query,
     loading: resource.isLoading,
     failed: computed(() => !!resource.error()),
+    // Not being allowed is not something that trying again solves, so the reason is shown.
+    errorMessage: computed(() => {
+      const error = resource.error() as (Partial<ApiError> & { cause?: ApiError }) | undefined;
+      const { status, message } = error?.cause ?? error ?? {};
+      return status === 403 && message ? message : TEXTS.errors.unexpected;
+    }),
     setQuery,
     show,
     reload: () => void resource.reload(),

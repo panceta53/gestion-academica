@@ -117,5 +117,43 @@ export const preloadLazyPages = () =>
     import('./app/pages/login/login.page'),
     import('./app/pages/students/students.page'),
     import('./app/pages/teachers/teachers.page'),
+    import('./app/pages/grades/grades.page'),
     import('./app/layout/shell-layout'),
   ]);
+
+const realComputedStyle = window.getComputedStyle.bind(window);
+const LIST_SIZES = ['offsetHeight', 'offsetWidth', 'offsetParent'];
+
+/**
+ * jsdom has no layout and the virtual scroller of the selectors renders nothing without one, so
+ * every element gets the size of a list. Undone with `restoreListLayout` and `unstubAllGlobals`.
+ */
+export function fakeListLayout(): void {
+  const size = { configurable: true, get: () => 200 };
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', size);
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', size);
+  Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+    configurable: true,
+    get(this: HTMLElement) {
+      return this.parentElement;
+    },
+  });
+  // The scroller also measures the paddings of its list, which jsdom leaves empty.
+  const padding = {
+    paddingTop: '0px',
+    paddingRight: '0px',
+    paddingBottom: '0px',
+    paddingLeft: '0px',
+  };
+  vi.stubGlobal('getComputedStyle', (element: Element) =>
+    element.matches('.p-virtualscroller-content') ? padding : realComputedStyle(element),
+  );
+  // Not implemented by jsdom; PrimeNG scrolls its lists.
+  Element.prototype.scrollTo = () => undefined;
+  Element.prototype.scrollIntoView = () => undefined;
+}
+
+export function restoreListLayout(): void {
+  const prototype = HTMLElement.prototype as unknown as Record<string, unknown>;
+  LIST_SIZES.forEach((name) => delete prototype[name]);
+}

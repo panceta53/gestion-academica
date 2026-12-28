@@ -49,6 +49,20 @@ class ListHost {
   readonly actions: TableActionEvent<Student>[] = [];
 }
 
+/** A list with nothing but the name, as a teacher sees the students. */
+@Component({
+  imports: [DataTable],
+  template: `<app-data-table [config]="config" [page]="list.page()" [query]="list.query()" />`,
+})
+class NameOnlyHost {
+  readonly config: TableConfig<Student> = {
+    ...CONFIG,
+    columns: [{ key: 'nombre', header: 'Nombre' }],
+    actions: undefined,
+  };
+  readonly list = injectPagedList<Student>('/api/estudiantes', this.config);
+}
+
 const NAMES = ['Carlos Ruiz', 'María Peña'];
 
 function pageOf(total: number, pagina = 1, size = 10) {
@@ -240,6 +254,19 @@ describe('HU-BASE-02 · data table', () => {
     buttonNamed(cards[1] as HTMLElement, 'Editar').click();
     const host = app.fixture.debugElement.query(By.directive(ListHost)).componentInstance;
     expect(host.actions).toEqual([{ id: 'edit', row: { id: 2, nombre: 'María Peña' } }]);
+  });
+
+  it('does not offer to expand a card that has nothing inside', async () => {
+    screenWidth(360);
+    const app = await startApp();
+    app.router.resetConfig([{ path: 'lista', component: NameOnlyHost }]);
+    await app.router.navigateByUrl('/lista');
+    (await nextList(app)).flush(pageOf(2));
+    await app.settle();
+
+    expect(app.page.querySelector('p-accordion')).toBeNull();
+    const cards = Array.from(app.page.querySelectorAll('li'), (card) => card.textContent!.trim());
+    expect(cards).toEqual(NAMES);
   });
 
   it('names each row action and reports it with its row', async () => {

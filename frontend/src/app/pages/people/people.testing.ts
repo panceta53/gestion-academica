@@ -7,7 +7,7 @@ import { SessionUser } from '../../core/auth/session.models';
 
 type Row = { id: number; nombre: string };
 
-export function pageOf(items: Row[], total = items.length) {
+export function pageOf<T extends Row>(items: T[], total = items.length) {
   return {
     items,
     paginaActual: 1,
@@ -55,7 +55,7 @@ export async function answerList(app: AppHarness, url: string, body: unknown, st
 export const text = (app: AppHarness) => app.page.textContent!.replace(/\s+/g, ' ');
 export const rows = (app: AppHarness) =>
   Array.from(app.page.querySelectorAll('tbody tr'), (row) =>
-    row.querySelectorAll('td')[1].textContent!.trim(),
+    row.querySelectorAll('td')[0].textContent!.trim(),
   );
 export const dialog = (app: AppHarness) => app.page.querySelector<HTMLElement>('.form-dialog');
 export const dialogTitle = (app: AppHarness) =>

@@ -14,20 +14,34 @@
 
 @if (error()) {
   <div class="state" role="alert">
-    <p>{{ texts.errors.unexpected }}</p>
+    <p>{{ errorMessage() }}</p>
     <p-button [label]="texts.retry" (onClick)="retry.emit()" />
   </div>
 } @else if (page(); as result) {
   <div [attr.aria-busy]="loading()">
     @if (!result.items.length) {
       <p class="state" role="status">{{ emptyMessage() }}</p>
+    } @else if (compact() && !expandable()) {
+      <ul class="cards">
+        @for (row of result.items; track row.id) {
+          <li class="card">
+            <span class="value">{{ title(row) }}</span>
+            @for (column of grades(); track column.key) {
+              <app-grade-tag class="card-grade" [value]="grade(row, column)" />
+            }
+          </li>
+        }
+      </ul>
     } @else if (compact()) {
       <p-accordion [multiple]="true">
         @for (row of result.items; track row.id) {
           <p-accordion-panel [value]="row.id">
-            <p-accordion-header
-              ><span class="value">{{ title(row) }}</span></p-accordion-header
-            >
+            <p-accordion-header>
+              <span class="value">{{ title(row) }}</span>
+              @for (column of grades(); track column.key) {
+                <app-grade-tag class="card-grade" [value]="grade(row, column)" />
+              }
+            </p-accordion-header>
             <p-accordion-content>
               <dl>
                 @for (column of details(); track column.key) {
@@ -79,7 +93,13 @@
         <ng-template pTemplate="body" let-row>
           <tr>
             @for (column of config().columns; track column.key) {
-              <td class="value">{{ cell(row, column) }}</td>
+              <td class="value">
+                @if (column.type === 'grade') {
+                  <app-grade-tag [value]="grade(row, column)" />
+                } @else {
+                  {{ cell(row, column) }}
+                }
+              </td>
             }
             @if (config().actions?.length) {
               <td class="actions">
