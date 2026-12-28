@@ -59,5 +59,3 @@ Escenario 3: Contenido del ZIP
 | Volumen | 3 | Siete entregables. |
 | Dependencias / riesgo | 1 | Cierra el proyecto. |
 | **Total → Puntos** | 7 → **5** | |
-
-**Veredicto:** Lista

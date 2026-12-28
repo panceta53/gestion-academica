@@ -76,8 +76,6 @@ Escenario 2: Error no controlado
 | Dependencias / riesgo | 2 | Todo depende de ella. |
 | **Total → Puntos** | 7 → **5** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-BE-BASE-02 — Crear la base de datos, el script SQL y los datos semilla
@@ -158,5 +156,3 @@ Escenario 3: Sin borrado en cascada
 | Volumen | 2 | Cuatro tablas, script y semilla. |
 | Dependencias / riesgo | 2 | Base de todos los recursos. |
 | **Total → Puntos** | 6 → **5** | |
-
-**Veredicto:** Lista

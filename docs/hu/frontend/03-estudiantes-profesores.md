@@ -63,8 +63,6 @@ Escenario 3: Búsqueda sin resultados
 | Dependencias / riesgo | 2 | Integración con el API. |
 | **Total → Puntos** | 4 → **3** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-EST-02 — Gestionar estudiantes
@@ -145,8 +143,6 @@ Escenario 4: Eliminación bloqueada
 | Dependencias / riesgo | 1 | Integración. |
 | **Total → Puntos** | 5 → **3** | |
 
-**Veredicto:** Lista con supuestos (GAP-02)
-
 ---
 
 ## HU-PRO-01 — Listar profesores
@@ -200,8 +196,6 @@ Escenario 2: Consulta del profesor
 | Volumen | 1 | Una pantalla. |
 | Dependencias / riesgo | 1 | Integración. |
 | **Total → Puntos** | 2 → **2** | |
-
-**Veredicto:** Lista
 
 ---
 
@@ -267,5 +261,3 @@ Escenario 3: Profesor con notas
 | Volumen | 1 | Tres acciones repetidas. |
 | Dependencias / riesgo | 1 | Integración. |
 | **Total → Puntos** | 3 → **2** | |
-
-**Veredicto:** Lista con supuestos (GAP-02)

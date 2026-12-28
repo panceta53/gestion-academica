@@ -80,8 +80,6 @@ Escenario 5: Rango inválido
 | Dependencias / riesgo | 2 | Dos recursos previos. |
 | **Total → Puntos** | 6 → **5** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-BE-NOT-02 — Registrar y corregir notas
@@ -181,8 +179,6 @@ Escenario 4: Nombre corto y estudiante inexistente
 | Dependencias / riesgo | 3 | Cruza los tres recursos. |
 | **Total → Puntos** | 9 → **8** | |
 
-**Veredicto:** Lista con supuestos (GAP-01)
-
 ---
 
 ## HU-BE-PAN-01 — Calcular totales y promedios
@@ -232,5 +228,3 @@ Escenario 2: Sin notas
 | Volumen | 1 | Un endpoint. |
 | Dependencias / riesgo | 1 | Notas. |
 | **Total → Puntos** | 4 → **3** | |
-
-**Veredicto:** Lista

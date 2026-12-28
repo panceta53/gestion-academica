@@ -73,8 +73,6 @@ La cookie `HttpOnly` impide que un XSS robe el token, aunque no que actúe mient
 | Dependencias / riesgo | 1 | Contrato de sesión. |
 | **Total → Puntos** | 6 → **5** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-BASE-02 — Construir la tabla genérica responsiva
@@ -150,8 +148,6 @@ Escenario 3: Vista móvil
 | Dependencias / riesgo | 2 | La usan cuatro historias. |
 | **Total → Puntos** | 8 → **8** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-BASE-03 — Construir el formulario, el modal y el asistente
@@ -225,5 +221,3 @@ Escenario 3: El asistente no avanza con errores
 | Volumen | 3 | Cinco piezas. |
 | Dependencias / riesgo | 3 | Base de todas las escrituras. |
 | **Total → Puntos** | 8 → **8** | |
-
-**Veredicto:** Lista

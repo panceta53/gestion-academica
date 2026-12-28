@@ -5,7 +5,6 @@
 | Versión | 1.0 |
 | Fecha | 2026-12-27 |
 | Derivado de | CONTEXT.MD v0.5 · HU de frontend v1.1 · CONTRATOS.yaml v0.3 |
-| Estado | Aprobado |
 
 ## 1. Trazabilidad
 
@@ -24,18 +23,18 @@
 
 ## 2. Calificación
 
-| HU | Puntos | Veredicto |
-|---|---|---|
-| HU-BE-BASE-01 | 5 | Lista |
-| HU-BE-BASE-02 | 5 | Lista |
-| HU-BE-AUT-01 | 8 | Lista |
-| HU-BE-EST-01 | 5 | Lista con supuestos (GAP-02) |
-| HU-BE-PRO-01 | 3 | Lista con supuestos (GAP-02) |
-| HU-BE-NOT-01 | 5 | Lista |
-| HU-BE-NOT-02 | 8 | Lista con supuestos (GAP-01) |
-| HU-BE-USU-01 | 8 | Lista |
-| HU-BE-PAN-01 | 3 | Lista |
-| HU-BE-OPS-01 | 5 | Lista |
+| HU | Puntos |
+|---|---|
+| HU-BE-BASE-01 | 5 |
+| HU-BE-BASE-02 | 5 |
+| HU-BE-AUT-01 | 8 |
+| HU-BE-EST-01 | 5 |
+| HU-BE-PRO-01 | 3 |
+| HU-BE-NOT-01 | 5 |
+| HU-BE-NOT-02 | 8 |
+| HU-BE-USU-01 | 8 |
+| HU-BE-PAN-01 | 3 |
+| HU-BE-OPS-01 | 5 |
 
 **Total backend:** 55 puntos en 10 historias. Frontend: 58 puntos en 13 historias.
 
@@ -58,6 +57,6 @@ Si el plazo se acorta, se recortan en este orden: panel, usuarios. Los requisito
 | `UsuarioSesion` incluye `nombreProfesor` | El encabezado necesita un nombre | Muestra el nombre del profesor o, para el administrador, el correo |
 | Toda escritura exige `X-Requested-With` | Protección contra CSRF | Ya contemplado en `csrfInterceptor` |
 
-## 5. Gate de construcción
+## 5. Criterio de construcción
 
 TDD en cada historia: la prueba derivada del escenario falla primero. Antes de cada commit, revisión del diff.

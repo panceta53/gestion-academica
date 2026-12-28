@@ -86,8 +86,6 @@ Escenario 4: Escritura sin cabecera
 | Dependencias / riesgo | 3 | Seguridad de todo el API. |
 | **Total → Puntos** | 8 → **8** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-BE-USU-01 — Administrar usuarios
@@ -170,5 +168,3 @@ Escenario 4: Contraseña débil
 | Volumen | 3 | Cinco endpoints. |
 | Dependencias / riesgo | 3 | Controla el acceso. |
 | **Total → Puntos** | 8 → **8** | |
-
-**Veredicto:** Lista

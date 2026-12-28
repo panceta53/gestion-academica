@@ -74,8 +74,6 @@ Escenario 3: Demasiados intentos
 | Dependencias / riesgo | 2 | Integración de autenticación. |
 | **Total → Puntos** | 4 → **3** | |
 
-**Veredicto:** Lista
-
 ---
 
 ## HU-PAN-01 — Ver totales y promedios
@@ -143,5 +141,3 @@ Escenario 3: Sin notas
 | Volumen | 2 | Una pantalla y dos piezas. |
 | Dependencias / riesgo | 1 | Requiere notas. |
 | **Total → Puntos** | 4 → **3** | |
-
-**Veredicto:** Lista
